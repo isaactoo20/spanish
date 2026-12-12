@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Испанский 500">
+<link rel="manifest" id="appManifest">
+<meta name="theme-color" content="#fff0f6">
+<title>Испанский 500 — Карточки и Квиз 💕</title>
+<style>
+  :root {
+    --bg: #fff5f9;
+    --bg-gradient: linear-gradient(160deg, #fff0f6 0%, #ffe4f1 50%, #fdf2f8 100%);
+    --surface: #ffffff;
+    --surface-2: #fce7f3;
+    --border: rgba(236, 72, 153, 0.2);
+    --text: #4a1533;
+    --muted: #9d5b7d;
+    --accent: #ec4899;
+    --accent-dark: #db2777;
+    --accent-grad: linear-gradient(135deg, #f472b6 0%, #ec4899 55%, #db2777 100%);
+    --accent-soft: rgba(236, 72, 153, 0.12);
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.14);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.15);
+    --red: #f43f5e;
+    --red-soft: rgba(244, 63, 94, 0.14);
+    --shadow: 0 14px 32px rgba(236, 72, 153, 0.14);
+    --safe-top: env(safe-area-inset-top, 16px);
+    --safe-bottom: env(safe-area-inset-bottom, 20px);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg-gradient);
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  header {
+    padding: calc(var(--safe-top) + 10px) 16px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255, 245, 250, 0.88);
+    backdrop-filter: blur(14px);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 13px;
+    background: var(--accent-grad);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 15px;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(236, 72, 153, 0.35);
+  }
+
+  .brand h1 {
+    font-size: 17px;
+    margin: 0;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #831843;
+  }
+
+  .brand span {
+    font-size: 12px;
+    color: var(--muted);
+    display: block;
+    font-weight: 500;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pill {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 2px 8px rgba(236, 72, 153, 0.08);
+  }
+
+  .pill.mastered { color: #059669; }
+  .pill.review { color: #d97706; }
+  .pill.daily { color: var(--accent-dark); }
+
+  .icon-btn {
+    background: var(--surface);
+    color: var(--accent-dark);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(236, 72, 153, 0.1);
+  }
+
+  .icon-btn:active {
+    background: var(--surface-2);
+    transform: scale(0.94);
+  }
+
+  .controls-bar {
+    padding: 10px 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.55);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .study-type-switch {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: #fce7f3;
+    padding: 4px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+  }
+
+  .type-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 6px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .type-btn.active {
+    background: var(--accent-grad);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(236, 72, 153, 0.32);
+  }
+
+  .search-row {
+    grid-column: 1 / -1;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .search-input {
+    width: 100%;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 34px 9px 12px;
+    font-size: 13px;
+    outline: none;
+    user-select: text;
+    box-shadow: 0 2px 6px rgba(236, 72, 153, 0.06);
+  }
+
+  .search-input::placeholder {
+    color: #c084a1;
+  }
+
+  .search-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.15);
+  }
+
+  .search-clear {
+    position: absolute;
+    right: 8px;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  select {
+    width: 100%;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 26px 9px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    appearance: none;
+    outline: none;
+    box-shadow: 0 2px 6px rgba(236, 72, 153, 0.06);
+  }
+
+  .select-wrap {
+    position: relative;
+  }
+
+  .select-wrap::after {
+    content: "▾";
+    position: absolute;
+    right: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--accent);
+    pointer-events: none;
+    font-size: 12px;
+  }
+
+  .mode-tabs {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--surface);
+    padding: 3px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .mode-tab {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 4px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .mode-tab.active {
+    background: var(--surface-2);
+    color: var(--accent-dark);
+  }
+
+  main {
+    flex: 1;
+    padding: 14px 16px calc(var(--safe-bottom) + 16px);
+    display: flex;
+    flex-direction: column;
+    max-width: 540px;
+    width: 100%;
+    margin: 0 auto;
+    gap: 12px;
+  }
+
+  .voice-status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 6px 10px;
+  }
+
+  .voice-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 700;
+  }
+
+  .voice-badge.ok { color: #059669; }
+  .voice-badge.warn { color: #d97706; }
+
+  .quick-toggles {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .mini-chip-group {
+    display: inline-flex;
+    background: #fdf2f8;
+    border-radius: 9px;
+    padding: 2px;
+    border: 1px solid var(--border);
+    gap: 2px;
+  }
+
+  .chip-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 7px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+
+  .chip-btn.active {
+    background: var(--accent-grad);
+    color: #ffffff;
+  }
+
+  .progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 7px;
+    background: rgba(236, 72, 153, 0.14);
+    border-radius: 999px;
+    margin: 0 10px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent-grad);
+    width: 0%;
+    transition: width 0.25s ease;
+    border-radius: 999px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1.5px solid rgba(244, 114, 182, 0.28);
+    border-radius: 26px;
+    padding: 20px 18px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--shadow);
+    min-height: 360px;
+    position: relative;
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cat-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-dark);
+    background: var(--accent-soft);
+    padding: 5px 11px;
+    border-radius: 999px;
+  }
+
+  .status-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    color: var(--muted);
+    background: #fdf2f8;
+  }
+
+  .status-badge.is-mastered {
+    color: #059669;
+    background: var(--green-soft);
+  }
+
+  .status-badge.is-review {
+    color: #d97706;
+    background: var(--amber-soft);
+  }
+
+  .misses-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: #e11d48;
+    background: var(--red-soft);
+    padding: 4px 8px;
+    border-radius: 999px;
+  }
+
+  .card-center {
+    text-align: center;
+    margin: auto 0;
+    padding: 14px 0;
+  }
+
+  .prompt-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .main-word {
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+    word-break: break-word;
+    color: #500724;
+  }
+
+  .sub-word {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent-dark);
+    margin-top: 8px;
+  }
+
+  .translit-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: #be185d;
+    font-style: italic;
+    margin-top: 4px;
+  }
+
+  .audio-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+
+  .audio-btn {
+    background: #fdf2f8;
+    color: var(--accent-dark);
+    border: 1px solid rgba(236, 72, 153, 0.25);
+    border-radius: 14px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+
+  .audio-btn:active {
+    transform: scale(0.96);
+    background: #fce7f3;
+  }
+
+  /* Quiz Options */
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 16px;
+    text-align: left;
+  }
+
+  .quiz-opt {
+    width: 100%;
+    background: #fff8fb;
+    color: var(--text);
+    border: 1.5px solid rgba(236, 72, 153, 0.22);
+    border-radius: 15px;
+    padding: 13px 15px;
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .quiz-opt:active:not(:disabled) {
+    transform: scale(0.98);
+    background: var(--surface-2);
+  }
+
+  .quiz-opt.correct {
+    background: var(--green-soft);
+    border-color: var(--green);
+    color: #065f46;
+  }
+
+  .quiz-opt.wrong {
+    background: var(--red-soft);
+    border-color: var(--red);
+    color: #9f1239;
+  }
+
+  .quiz-opt:disabled {
+    cursor: default;
+  }
+
+  .quiz-score-bar {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Dictation */
+  .dictation-box {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .dictation-input-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .dictation-input {
+    flex: 1;
+    background: #fff8fb;
+    color: var(--text);
+    border: 1.5px solid rgba(236, 72, 153, 0.3);
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+    user-select: text;
+  }
+
+  .dictation-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.15);
+  }
+
+  .dictation-input.ok {
+    border-color: var(--green);
+    background: var(--green-soft);
+  }
+
+  .dictation-input.err {
+    border-color: var(--red);
+    background: var(--red-soft);
+  }
+
+  .dictation-feedback {
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .examples-box {
+    margin-top: 16px;
+    text-align: left;
+    background: #fff5f9;
+    border: 1px solid rgba(236, 72, 153, 0.2);
+    border-radius: 16px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .example-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .example-item + .example-item {
+    padding-top: 10px;
+    border-top: 1px solid rgba(236, 72, 153, 0.15);
+  }
+
+  .ex-es {
+    font-size: 15px;
+    font-weight: 700;
+    color: #831843;
+    margin-bottom: 2px;
+  }
+
+  .ex-translit {
+    font-size: 12px;
+    color: #db2777;
+    font-style: italic;
+    margin-bottom: 2px;
+  }
+
+  .ex-ru {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .mini-play {
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    border: none;
+    border-radius: 10px;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .mini-play:active {
+    transform: scale(0.92);
+  }
+
+  .grammar-tip {
+    margin-top: 12px;
+    text-align: left;
+    background: #fdf2f8;
+    border: 1px solid rgba(236, 72, 153, 0.28);
+    border-radius: 14px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #831843;
+    line-height: 1.45;
+  }
+
+  .grammar-tip strong {
+    color: var(--accent-dark);
+  }
+
+  .actions-area {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .btn-primary {
+    width: 100%;
+    background: var(--accent-grad);
+    color: #ffffff;
+    border: none;
+    border-radius: 16px;
+    padding: 15px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(236, 72, 153, 0.3);
+  }
+
+  .btn-primary:active {
+    transform: scale(0.98);
+  }
+
+  .decision-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .btn-review {
+    background: var(--amber-soft);
+    color: #b45309;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 15px;
+    padding: 14px 10px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .btn-gotit {
+    background: var(--green-soft);
+    color: #047857;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: 15px;
+    padding: 14px 10px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .btn-review:active, .btn-gotit:active {
+    transform: scale(0.97);
+  }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-btn {
+    background: var(--surface);
+    color: var(--accent-dark);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(236, 72, 153, 0.08);
+  }
+
+  .nav-btn:active {
+    background: var(--surface-2);
+  }
+
+  .hidden { display: none !important; }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+  }
+
+  .empty-state h2 {
+    color: #831843;
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(131, 24, 67, 0.35);
+    backdrop-filter: blur(6px);
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    z-index: 60;
+  }
+
+  .modal-card {
+    background: var(--surface);
+    border: 1.5px solid rgba(244, 114, 182, 0.35);
+    border-radius: 24px;
+    padding: 20px;
+    width: 100%;
+    max-width: 420px;
+    max-height: 88dvh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 20px 44px rgba(131, 24, 67, 0.25);
+  }
+
+  .modal-card h3 {
+    margin: 0;
+    font-size: 18px;
+    color: #831843;
+  }
+
+  .modal-card p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .modal-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #fff5f9;
+    border: 1px solid rgba(236, 72, 153, 0.18);
+    border-radius: 14px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .switch-toggle {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    background: #f9a8d4;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .switch-toggle::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    transition: transform 0.2s ease;
+  }
+
+  .switch-toggle.on {
+    background: var(--accent);
+  }
+
+  .switch-toggle.on::after {
+    transform: translateX(20px);
+  }
+
+  textarea {
+    width: 100%;
+    height: 84px;
+    background: #fff8fb;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    resize: none;
+    user-select: text;
+  }
+
+  .modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .btn-danger {
+    background: var(--red-soft);
+    color: #be123c;
+    border: 1px solid rgba(244, 63, 94, 0.35);
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: calc(var(--safe-bottom) + 75px);
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--accent-grad);
+    color: #ffffff;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 8px 20px rgba(236, 72, 153, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 70;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">ЭС</div>
+    <div>
+      <h1>Испанский 500 🌸</h1>
+      <span id="subtitleText">Все карточки</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="pill daily" title="Пройдено сегодня">💖 <span id="dailyCount">0</span>/<span id="dailyGoalLabel">20</span></div>
+    <div class="pill review" title="Повторить">★ <span id="reviewCount">0</span></div>
+    <div class="pill mastered" title="Выучено">✓ <span id="masteredCount">0</span></div>
+    <button class="icon-btn" id="openBackupBtn" title="Настройки, голос и резервная копия">⚙️</button>
+  </div>
+</header>
+
+<section class="controls-bar">
+  <div class="study-type-switch">
+    <button class="type-btn active" data-appmode="FLASHCARD">🗂️ Карточки</button>
+    <button class="type-btn" data-appmode="QUIZ">🎯 Квиз</button>
+    <button class="type-btn" data-appmode="DICTATION">🎧 Диктант</button>
+  </div>
+  <div class="search-row">
+    <input type="text" class="search-input" id="searchInput" placeholder="🔍 Поиск слова или фразы на русском или испанском..." autocomplete="off" autocorrect="off" spellcheck="false">
+    <button class="search-clear hidden" id="searchClearBtn" title="Очистить поиск">✕</button>
+  </div>
+  <div class="select-wrap">
+    <select id="categorySelect" aria-label="Категория">
+      <option value="ALL">Все категории (500)</option>
+    </select>
+  </div>
+  <div class="select-wrap">
+    <select id="directionSelect" aria-label="Направление">
+      <option value="RU_ES">Русский → Испанский</option>
+      <option value="ES_RU">Испанский → Русский</option>
+    </select>
+  </div>
+  <div class="mode-tabs">
+    <button class="mode-tab active" data-filter="ALL">Все</button>
+    <button class="mode-tab" data-filter="REVIEW">Повтор</button>
+    <button class="mode-tab" data-filter="HARD">Сложные</button>
+    <button class="mode-tab" data-filter="UNSEEN">Новые</button>
+  </div>
+</section>
+
+<main>
+  <div class="voice-status-bar">
+    <span class="voice-badge" id="voiceStatusBadge">🔊 Голос ES: проверка...</span>
+    <div class="quick-toggles">
+      <button class="chip-btn" id="translitToggleBtn" title="Показать транскрипцию испанских слов кириллицей">КИР</button>
+      <button class="chip-btn" id="autoPlayToggleBtn" title="Автовоспроизведение аудио">Авто 🔊</button>
+      <div class="mini-chip-group" id="speedGroup" title="Скорость речи">
+        <button class="chip-btn" data-rate="0.72">0.75x</button>
+        <button class="chip-btn active" data-rate="0.88">0.9x</button>
+        <button class="chip-btn" data-rate="1.05">1.0x</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-row">
+    <span id="cardCounter">1 / 500</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span id="cardIdLabel">#1</span>
+  </div>
+
+  <div class="quiz-score-bar hidden" id="quizScoreBar">
+    <span style="color: #059669;">✓ Верно: <strong id="quizHits">0</strong></span>
+    <span style="color: #e11d48;">✕ Ошибки: <strong id="quizMisses">0</strong></span>
+  </div>
+
+  <div class="card" id="flashcard">
+    <div class="card-top">
+      <span class="cat-tag" id="cardCategory">Самое важное</span>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span class="misses-tag hidden" id="cardMissesBadge">✕ 0</span>
+        <span class="status-badge" id="cardStatusBadge">Новая</span>
+      </div>
+    </div>
+
+    <div class="card-center">
+      <div class="prompt-label" id="promptLabel">Как это сказать по-испански?</div>
+      <div class="main-word" id="frontText">я</div>
+      <div class="translit-text hidden" id="frontTranslit"></div>
+      <div class="sub-word hidden" id="backText">yo</div>
+      <div class="translit-text hidden" id="backTranslit"></div>
+
+      <div class="audio-row" id="audioControls">
+        <button class="audio-btn" id="speakWordBtn">🔊 Слово</button>
+        <button class="audio-btn hidden" id="speakAllBtn">🔁 Фраза 1</button>
+        <button class="audio-btn hidden" id="speakAll2Btn">🔁 Фраза 2</button>
+      </div>
+
+      <!-- Варианты квиза -->
+      <div class="quiz-options hidden" id="quizOptionsBox"></div>
+
+      <!-- Режим диктанта -->
+      <div class="dictation-box hidden" id="dictationBox">
+        <div class="dictation-input-row">
+          <input type="text" class="dictation-input" id="dictationInput" placeholder="Напиши по-испански (или нажми Проверить)..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        </div>
+        <div class="dictation-feedback hidden" id="dictationFeedback"></div>
+        <button class="btn-primary" style="padding:12px; font-size:14px;" id="checkDictationBtn">Проверить диктант</button>
+      </div>
+
+      <!-- Примеры -->
+      <div class="examples-box hidden" id="examplesBox">
+        <div class="example-item">
+          <div>
+            <div class="ex-es" id="ex1Es">Soy de Francia.</div>
+            <div class="ex-translit hidden" id="ex1Translit"></div>
+            <div class="ex-ru" id="ex1Ru">Я из Фра́нции.</div>
+          </div>
+          <button class="mini-play" id="playEx1Btn" title="Послушать фразу 1">▶</button>
+        </div>
+        <div class="example-item">
+          <div>
+            <div class="ex-es" id="ex2Es">Tengo mucho frío.</div>
+            <div class="ex-translit hidden" id="ex2Translit"></div>
+            <div class="ex-ru" id="ex2Ru">Мне о́чень хо́лодно.</div>
+          </div>
+          <button class="mini-play" id="playEx2Btn" title="Послушать фразу 2">▶</button>
+        </div>
+      </div>
+      <div class="grammar-tip hidden" id="grammarTipBox"></div>
+    </div>
+
+    <div class="actions-area">
+      <!-- Этап 1: Показать ответ -->
+      <button class="btn-primary" id="showAnswerBtn">Показать ответ 💕</button>
+
+      <!-- Этап 2: Повторить аудио и нажать ОК -->
+      <div class="decision-grid hidden" id="reviewPhaseRow">
+        <button class="audio-btn" style="justify-content:center; padding:14px;" id="replayAnswerBtn">🔁 Повторить</button>
+        <button class="btn-primary" style="padding:14px;" id="okProceedBtn">ОК ✨</button>
+      </div>
+
+      <!-- Этап 3: Оценить знание -->
+      <div class="decision-grid hidden" id="gradePhaseRow">
+        <button class="btn-review" id="reviewLaterBtn">★ Повторить позже</button>
+        <button class="btn-gotit" id="gotItBtn">✓ Я уже знаю</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card empty-state hidden" id="emptyState">
+    <h2>В этом фильтре нет карточек 🌸</h2>
+    <p>Переключи вкладку сверху (например, на «Все») или выбери другую категорию, чтобы продолжить учёбу.</p>
+  </div>
+
+  <div class="nav-row">
+    <button class="nav-btn" id="prevBtn">← Назад</button>
+    <button class="nav-btn" id="randomBtn">🎲 Случайная</button>
+    <button class="nav-btn" id="nextBtn">Вперёд →</button>
+  </div>
+</main>
+
+<!-- Модальное окно настроек и резервной копии -->
+<div class="modal-backdrop hidden" id="backupModal">
+  <div class="modal-card">
+    <h3>Настройки, голос и прогресс 🌸</h3>
+    <div class="modal-row">
+      <div>
+        <strong style="display:block;">Проверить испанский голос</strong>
+        <span id="modalVoiceDetail" style="font-size:11px; color:var(--muted);">Поиск голосов системы...</span>
+      </div>
+      <button class="audio-btn" id="testVoiceBtn">🔊 Тест</button>
+    </div>
+    <div class="modal-row">
+      <div>
+        <strong style="display:block;">Транскрипция кириллицей (КИР)</strong>
+        <span style="font-size:11px; color:var(--muted);">Подсказка произношения испанских слов русскими буквами</span>
+      </div>
+      <button class="switch-toggle" id="modalTranslitSwitch" aria-label="Переключить транскрипцию"></button>
+    </div>
+    <div class="modal-row">
+      <div>
+        <strong style="display:block;">Автовоспроизведение аудио</strong>
+        <span style="font-size:11px; color:var(--muted);">Озвучивать при смене карточки или открытии ответа</span>
+      </div>
+      <button class="switch-toggle" id="modalAutoPlaySwitch" aria-label="Переключить автовоспроизведение"></button>
+    </div>
+    <div class="modal-row">
+      <div>
+        <strong style="display:block;">Ежедневная цель</strong>
+        <span id="modalDailySummary" style="font-size:11px; color:var(--muted);">Сегодня: 0 из 20 карточек</span>
+      </div>
+      <select id="dailyGoalSelect" style="width:auto; padding:6px 26px 6px 10px; font-size:12px;">
+        <option value="10">10 / день</option>
+        <option value="20" selected>20 / день</option>
+        <option value="30">30 / день</option>
+        <option value="50">50 / день</option>
+      </select>
+    </div>
+    <div class="modal-row">
+      <div>
+        <strong style="display:block;">Офлайн-режим (PWA / Кэш)</strong>
+        <span id="offlineStatusText" style="font-size:11px; color:var(--muted);">Проверка офлайн-кэша...</span>
+      </div>
+    </div>
+    <p>Скопируй этот JSON, чтобы сохранить прогресс:</p>
+    <textarea id="backupTextarea" placeholder='{"progress":{"1":"mastered"},"misses":{"5":2}}'></textarea>
+    <div class="modal-actions">
+      <button class="audio-btn" style="justify-content:center;" id="copyBackupBtn">📋 Копировать JSON</button>
+      <button class="btn-primary" style="padding:10px; font-size:13px;" id="importBackupBtn">📥 Восстановить</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-danger" id="resetProgressBtn">🗑️ Сбросить всё</button>
+      <button class="nav-btn" id="closeBackupBtn">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Сохранено 💕</div>
+
+<script>
+const DATA = {"categories": ["Cuerpo y Salud", "Ciudad, Viajes y Transporte", "Palabras Descriptivas", "Verbos Cotidianos", "Sentimientos y Estados", "Comida y Bebida", "Casa y Cosas Cotidianas", "Naturaleza, Clima y Animales", "Números", "Personas y Familia", "Palabras Interrogativas", "Compras y Dinero", "Lo Esencial", "Tiempo y Calendario", "Palabras Útiles Cortas", "Trabajo, Estudio y Comunicación"], "words": [[1, "я", "yo", "Я из Фра́нции.", "Soy de Francia.", "Мне о́чень хо́лодно.", "Tengo mucho frío.", 12], [2, "ты", "tú", "Ты где сейча́с?", "¿Dónde estás ahora?", "Я тебя́ не слы́шу.", "No te oigo.", 12], [3, "вы", "usted / ustedes", "Вы говори́те по-англи́йски?", "¿Habla usted inglés?", "Рад вас ви́деть!", "¡Me alegro de verle!", 12], [4, "он", "él", "Он мой брат.", "Él es mi hermano.", "Я его́ давно́ зна́ю.", "Lo conozco desde hace mucho tiempo.", 12], [5, "она́", "ella", "Она́ рабо́тает до́ма.", "Ella trabaja desde casa.", "Позвони́ ей за́втра.", "Llámala mañana.", 12], [6, "мы", "nosotros / nosotras", "Мы немно́го опа́здываем!", "¡Llegamos un poco tarde!", "Подожди́ нас, пожа́луйста.", "Espéranos, por favor.", 12], [7, "они́", "ellos / ellas", "Они́ уже́ здесь.", "Ya están aquí.", "Я их не ви́жу.", "No los veo.", 12], [8, "э́то", "esto / es", "Э́то мой дом.", "Esta es mi casa.", "Что э́то тако́е?", "¿Qué es esto?", 12], [9, "вот", "aquí está / toma", "Вот мой па́спорт.", "Aquí está mi pasaporte.", "Вот и всё!", "¡Y eso es todo!", 12], [10, "да", "sí", "Да, я гото́в.", "Sí, estoy listo.", "Да, с удово́льствием!", "¡Sí, con mucho gusto!", 12], [11, "нет", "no / no hay", "Нет, спаси́бо, не на́до.", "No, gracias, no hace falta.", "У меня́ нет вре́мени.", "No tengo tiempo.", 12], [12, "не", "no", "Я не понима́ю.", "No entiendo.", "Не волну́йся, всё хорошо́.", "No te preocupes, todo está bien.", 12], [13, "спаси́бо", "gracias", "Спаси́бо за по́мощь!", "¡Gracias por la ayuda!", "Большо́е вам спаси́бо!", "¡Muchas gracias!", 12], [14, "пожа́луйста", "por favor / de nada", "Ко́фе с молоко́м, пожа́луйста.", "Un café con leche, por favor.", "Повтори́те, пожа́луйста, ме́дленнее.", "Repita, por favor, más despacio.", 12], [15, "приве́т", "hola", "Приве́т, как дела́?", "Hola, ¿qué tal?", "Переда́й приве́т ма́ме.", "Dale saludos a tu mamá.", 12], [16, "здра́вствуйте", "buenos días / hola (formal)", "Здра́вствуйте, мо́жно войти́?", "Buenos días, ¿se puede pasar?", "Здра́вствуйте, меня́ зову́т А́нна.", "Hola, me llamo Anna.", 12], [17, "пока́", "adiós / chao", "Ну всё, пока́!", "Bueno, ¡chao!", "Пока́, до за́втра!", "¡Adiós, hasta mañana!", 12], [18, "извини́те", "disculpe / perdón", "Извини́те, где метро́?", "Disculpe, ¿dónde está el metro?", "Извини́, я опозда́л.", "Perdón, llegué tarde.", 12], [19, "хорошо́", "bien / está bien", "Всё хорошо́, спаси́бо.", "Todo está bien, gracias.", "Хорошо́, я согла́сен.", "Está bien, estoy de acuerdo.", 12], [20, "пло́хо", "mal", "Я пло́хо спал.", "Dormí mal.", "Мне пло́хо, помоги́те.", "Me siento mal, ayúdeme.", 12], [21, "мо́жно", "se puede / puedo", "Мо́жно счёт, пожа́луйста?", "¿Me trae la cuenta, por favor?", "Здесь мо́жно кури́ть?", "¿Se puede fumar aquí?", 12], [22, "ну́жно", "necesito / hace falta", "Мне ну́жно идти́.", "Tengo que irme.", "Что ну́жно купи́ть?", "¿Qué hace falta comprar?", 12], [23, "на́до", "hay que / hace falta", "На́до купи́ть хлеб.", "Hay que comprar pan.", "Не на́до, спаси́бо.", "No hace falta, gracias.", 12], [24, "всё", "todo", "Всё в поря́дке.", "Todo está en orden.", "Спаси́бо за всё!", "¡Gracias por todo!", 12], [25, "все", "todos", "Все за стол!", "¡Todos a la mesa!", "Все уже́ здесь.", "Todos ya están aquí.", 12], [26, "како́й", "qué / cuál", "Како́й краси́вый го́род!", "¡Qué ciudad tan bonita!", "Каку́ю му́зыку ты лю́бишь?", "¿Qué música te gusta?", 12], [27, "мой", "mi / mío", "Э́то мой друг.", "Este es mi amigo.", "Где моя́ су́мка?", "¿Dónde está mi bolso?", 12], [28, "твой", "tu / tuyo", "Э́то твой телефо́н?", "¿Este es tu teléfono?", "Мне нра́вится твоя́ ку́ртка.", "Me gusta tu chaqueta.", 12], [29, "наш", "nuestro / nuestra", "Наш по́езд опа́здывает.", "Nuestro tren viene con retraso.", "Э́то на́ша кварти́ра.", "Este es nuestro apartamento.", 12], [30, "ваш", "su / vuestro", "Вот ваш ко́фе.", "Aquí tiene su café.", "Како́й ваш а́дрес?", "¿Cuál es su dirección?", 12], [31, "кто́-то", "alguien", "Кто́-то звони́т в дверь.", "Alguien llama a la puerta.", "Тут кто́-нибудь есть?", "¿Hay alguien aquí?", 12], [32, "что́-то", "algo", "Я что́-то слы́шал.", "Oí algo.", "Тут что́-то не так.", "Aquí hay algo raro.", 12], [33, "ничего́", "nada", "Я ничего́ не понима́ю.", "No entiendo nada.", "Ничего́, всё норма́льно.", "No pasa nada, todo normal.", 12], [34, "никто́", "nadie", "Никто́ не зна́ет.", "Nadie lo sabe.", "Я никого́ не ви́дел.", "No vi a nadie.", 12], [35, "мно́го", "mucho / muchos", "У меня́ мно́го рабо́ты.", "Tengo mucho trabajo.", "Ты мно́го рабо́таешь.", "Trabajas mucho.", 12], [36, "ма́ло", "poco / pocos", "У нас ма́ло вре́мени.", "Tenemos poco tiempo.", "Мне э́того ма́ло.", "Esto es poco para mí.", 12], [37, "немно́го", "un poco", "Я говорю́ немно́го по-ру́сски.", "Hablo un poco de ruso.", "Подожди́те немно́го, пожа́луйста.", "Espere un poco, por favor.", 12], [38, "о́чень", "muy / mucho", "Мне о́чень прия́тно.", "Mucho gusto.", "Я о́чень уста́л.", "Estoy muy cansado.", 12], [39, "что", "qué", "Что ты де́лаешь?", "¿Qué estás haciendo?", "О чём ты ду́маешь?", "¿En qué piensas?", 10], [40, "кто", "quién", "Кто э́то на фо́то?", "¿Quién es en la foto?", "Кого́ ты ждёшь?", "¿A quién esperas?", 10], [41, "где", "dónde", "Где здесь туале́т?", "¿Dónde está el baño aquí?", "Где ты живёшь?", "¿Dónde vives?", 10], [42, "куда́", "adónde", "Куда́ ты идёшь?", "¿Adónde vas?", "Куда́ поста́вить су́мку?", "¿Dónde pongo el bolso?", 10], [43, "отку́да", "de dónde", "Отку́да вы прие́хали?", "¿De dónde ha venido usted?", "Отку́да ты э́то зна́ешь?", "¿De dónde sabes eso?", 10], [44, "когда́", "cuándo", "Когда́ начина́ется фильм?", "¿Cuándo empieza la película?", "Позвони́, когда́ придёшь.", "Llámame cuando llegues.", 10], [45, "почему́", "por qué", "Почему́ ты молчи́шь?", "¿Por qué estás callado?", "Почему́ так до́рого?", "¿Por qué es tan caro?", 10], [46, "заче́м", "para qué", "Заче́м тебе́ э́то?", "¿Para qué necesitas eso?", "Заче́м ты пришёл?", "¿Para qué viniste?", 10], [47, "как", "cómo", "Как тебя́ зову́т?", "¿Cómo te llamas?", "Как э́то сказа́ть по-ру́сски?", "¿Cómo se dice esto en ruso?", 10], [48, "ско́лько", "cuánto / cuántos", "Ско́лько э́то сто́ит?", "¿Cuánto cuesta esto?", "Ско́лько тебе́ лет?", "¿Cuántos años tienes?", 10], [49, "чей", "de quién", "Чей э́то телефо́н?", "¿De quién es este teléfono?", "Чья э́то су́мка?", "¿De quién es este bolso?", 10], [50, "оди́н", "uno / una", "У меня́ оди́н брат.", "Tengo un hermano.", "Я живу́ одна́.", "Vivo sola.", 8], [51, "два", "dos", "Два ко́фе, пожа́луйста.", "Dos cafés, por favor.", "Я жду уже́ два часа́.", "Llevo esperando dos horas.", 8], [52, "три", "tres", "У нас три ко́шки.", "Tenemos tres gatos.", "Встре́тимся в три часа́.", "Nos vemos a las tres.", 8], [53, "четы́ре", "cuatro", "Нас четы́ре челове́ка.", "Somos cuatro personas.", "Мне четы́ре биле́та, пожа́луйста.", "Cuatro boletos, por favor.", 8], [54, "пять", "cinco", "Да́йте пять мину́т.", "Deme cinco minutos.", "Ещё пять мину́т, ма́ма!", "¡Cinco minutos más, mamá!", 8], [55, "де́сять", "diez", "Я бу́ду че́рез де́сять мину́т.", "Estaré allí en diez minutos.", "Э́то сто́ит де́сять е́вро.", "Esto cuesta diez euros.", 8], [56, "два́дцать", "veinte", "Мне два́дцать лет.", "Tengo veinte años.", "Ждём уже́ два́дцать мину́т.", "Llevamos esperando veinte minutos.", 8], [57, "сто", "cien", "Э́то сто рубле́й.", "Son cien rublos.", "Сто лет не ви́делись!", "¡Hace siglos que no nos vemos!", 8], [58, "ты́сяча", "mil", "Э́то сто́ит ты́сячу рубле́й.", "Esto cuesta mil rublos.", "У меня́ ты́сяча вопро́сов!", "¡Tengo mil preguntas!", 8], [59, "полови́на", "mitad / media", "Сейча́с полови́на пя́того.", "Son las cuatro y media.", "Я съел полови́ну то́рта.", "Me comí la mitad del pastel.", 8], [60, "раз", "vez", "Ещё раз, пожа́луйста.", "Una vez más, por favor.", "Я был там два ра́за.", "Estuve allí dos veces.", 8], [61, "челове́к", "persona", "Он хоро́ший челове́к.", "Él es una buena persona.", "Нас пять челове́к.", "Somos cinco personas.", 9], [62, "лю́ди", "gente / personas", "Здесь мно́го люде́й.", "Aquí hay mucha gente.", "Лю́ди тут о́чень до́брые.", "La gente aquí es muy amable.", 9], [63, "мужчи́на", "hombre", "Э́тот мужчи́на — мой оте́ц.", "Este hombre es mi padre.", "Спроси́ у того́ мужчи́ны.", "Pregúntale a aquel hombre.", 9], [64, "же́нщина", "mujer", "Кто э́та же́нщина?", "¿Quién es esa mujer?", "Я ви́дел же́нщину с соба́кой.", "Vi a una mujer con un perro.", 9], [65, "ребёнок", "niño / hijo", "У нас оди́н ребёнок.", "Tenemos un hijo.", "Ребёнок уже́ спит.", "El niño ya está durmiendo.", 9], [66, "де́ти", "niños / hijos", "У вас есть де́ти?", "¿Tienen hijos?", "Я гуля́ю с детьми́.", "Estoy paseando con los niños.", 9], [67, "ма́ма", "mamá", "Ма́ма, я до́ма!", "¡Mamá, ya estoy en casa!", "Я звоню́ ма́ме ка́ждый день.", "Llamo a mi mamá todos los días.", 9], [68, "па́па", "papá", "Па́па на рабо́те.", "Papá está en el trabajo.", "Спроси́ у па́пы.", "Pregúntale a papá.", 9], [69, "роди́тели", "padres", "Мои́ роди́тели живу́т в Москве́.", "Mis padres viven en Moscú.", "Я е́ду к роди́телям.", "Voy a casa de mis padres.", 9], [70, "сын", "hijo", "Э́то мой сын.", "Este es mi hijo.", "У меня́ два сы́на.", "Tengo dos hijos.", 9], [71, "дочь", "hija", "Моя́ дочь у́чится в шко́ле.", "Mi hija estudia en la escuela.", "Я жду дочь с рабо́ты.", "Estoy esperando a mi hija del trabajo.", 9], [72, "брат", "hermano", "Мой брат живёт в Ло́ндоне.", "Mi hermano vive en Londres.", "У меня́ нет бра́та.", "No tengo hermano.", 9], [73, "сестра́", "hermana", "Моя́ сестра́ — врач.", "Mi hermana es médica.", "Я иду́ к сестре́.", "Voy a casa de mi hermana.", 9], [74, "муж", "esposo / marido", "Мой муж гото́вит у́жин.", "Mi esposo está preparando la cena.", "Я ду́маю о му́же.", "Pienso en mi esposo.", 9], [75, "жена́", "esposa / mujer", "Э́то моя́ жена́, А́нна.", "Esta es mi esposa, Anna.", "Я купи́л жене́ цветы́.", "Le compré flores a mi esposa.", 9], [76, "ба́бушка", "abuela", "Ба́бушка печёт пироги́.", "La abuela está horneando empanadas.", "Мы е́дем к ба́бушке.", "Vamos a casa de la abuela.", 9], [77, "де́душка", "abuelo", "Мой де́душка лю́бит рыба́лку.", "A mi abuelo le gusta pescar.", "Я ча́сто звоню́ де́душке.", "Llamo a menudo a mi abuelo.", 9], [78, "семья́", "familia", "У меня́ больша́я семья́.", "Tengo una familia grande.", "Я скуча́ю по семье́.", "Extraño a mi familia.", 9], [79, "друг", "amigo", "Он мой лу́чший друг.", "Él es mi mejor amigo.", "Я иду́ к дру́гу.", "Voy a casa de mi amigo.", 9], [80, "подру́га", "amiga", "Э́то моя́ подру́га Ма́ша.", "Esta es mi amiga Masha.", "Я жду подру́гу.", "Estoy esperando a mi amiga.", 9], [81, "сосе́д", "vecino", "Наш сосе́д о́чень шу́мный.", "Nuestro vecino es muy ruidoso.", "Спроси́ у сосе́да.", "Pregúntale al vecino.", 9], [82, "де́вушка", "chica / novia", "У тебя́ есть де́вушка?", "¿Tienes novia?", "Де́вушка, мо́жно вопро́с?", "Disculpe, señorita, ¿puedo hacerle una pregunta?", 9], [83, "па́рень", "chico / novio", "Э́то мой па́рень.", "Este es mi novio.", "Како́й симпати́чный па́рень!", "¡Qué chico tan guapo!", 9], [84, "ма́льчик", "niño / chico", "Ма́льчик игра́ет в па́рке.", "El niño juega en el parque.", "У них роди́лся ма́льчик.", "Les nació un niño.", 9], [85, "де́вочка", "niña / chica", "Де́вочка лю́бит рисова́ть.", "A la niña le gusta dibujar.", "Я ви́жу де́вочку с ша́риком.", "Veo a una niña con un globo.", 9], [86, "гость", "invitado / huésped", "У нас сего́дня го́сти.", "Hoy tenemos invitados.", "Приходи́ к нам в го́сти!", "¡Ven a visitarnos!", 9], [87, "колле́га", "colega / compañero", "Мой колле́га заболе́л.", "Mi colega se enfermó.", "Я обе́даю с колле́гами.", "Almuerzo con mis colegas.", 9], [88, "нача́льник", "jefe", "Нача́льник сего́дня злой.", "El jefe está enojado hoy.", "Я говори́л с нача́льником.", "Hablé con el jefe.", 9], [89, "врач", "médico / doctor", "Мне ну́жен врач.", "Necesito un médico.", "Я иду́ к врачу́.", "Voy al médico.", 9], [90, "учи́тель", "profesor / maestro", "Мой учи́тель о́чень терпели́вый.", "Mi profesor es muy paciente.", "Спроси́ об э́том учи́теля.", "Pregúntale al profesor sobre eso.", 9], [91, "дом", "casa", "Мой дом ря́дом.", "Mi casa está cerca.", "Я сейча́с до́ма.", "Ahora estoy en casa.", 6], [92, "кварти́ра", "apartamento / piso", "У нас ма́ленькая кварти́ра.", "Tenemos un apartamento pequeño.", "Мы и́щем кварти́ру.", "Estamos buscando un apartamento.", 6], [93, "ко́мната", "habitación / cuarto", "Э́то моя́ ко́мната.", "Esta es mi habitación.", "Кто в ко́мнате?", "¿Quién está en la habitación?", 6], [94, "ку́хня", "cocina", "Ма́ма на ку́хне.", "Mamá está en la cocina.", "Пойдём на ку́хню, попьём ча́ю.", "Vamos a la cocina a tomar té.", 6], [95, "спа́льня", "dormitorio / alcoba", "Спа́льня спра́ва от ку́хни.", "El dormitorio está a la derecha de la cocina.", "Телефо́н в спа́льне.", "El teléfono está en el dormitorio.", 6], [96, "ва́нная", "baño (sala de baño)", "Скажи́те, где ва́нная?", "¿Me dice dónde está el baño?", "Она́ ещё в ва́нной.", "Ella todavía está en el baño.", 6], [97, "туале́т", "baño / aseo", "Где здесь туале́т?", "¿Dónde está el baño aquí?", "Мо́жно в туале́т?", "¿Puedo ir al baño?", 6], [98, "дверь", "puerta", "Закро́й дверь, пожа́луйста.", "Cierra la puerta, por favor.", "Кто́-то стои́т за две́рью.", "Alguien está detrás de la puerta.", 6], [99, "окно́", "ventana", "Откро́й окно́, тут ду́шно.", "Abre la ventana, hace calor aquí.", "Ко́шка сиди́т на окне́.", "El gato está sentado en la ventana.", 6], [100, "стол", "mesa", "Где ключи́? — На столе́.", "¿Dónde están las llaves? — En la mesa.", "Ко́шка под столо́м.", "El gato está debajo de la mesa.", 6], [101, "стул", "silla", "Возьми́ себе́ стул.", "Toma una silla.", "Су́мка на сту́ле.", "El bolso está en la silla.", 6], [102, "крова́ть", "cama", "Я ещё в крова́ти.", "Todavía estoy en la cama.", "Ко́шка спит на крова́ти.", "El gato duerme en la cama.", 6], [103, "дива́н", "sofá", "Сади́сь на дива́н.", "Siéntate en el sofá.", "Он спит на дива́не.", "Él duerme en el sofá.", 6], [104, "шкаф", "armario / clóset", "Положи́ э́то в шкаф.", "Pon esto en el armario.", "Ку́ртка в шкафу́.", "La chaqueta está en el armario.", 6], [105, "холоди́льник", "refrigerador / nevera", "Молоко́ в холоди́льнике.", "La leche está en el refrigerador.", "Наш холоди́льник пусто́й.", "Nuestro refrigerador está vacío.", 6], [106, "ключ", "llave", "Где мой ключ?", "¿Dónde está mi llave?", "Я потеря́л ключи́!", "¡Perdí las llaves!", 6], [107, "телефо́н", "teléfono", "Мой телефо́н разряди́лся.", "Mi teléfono se quedó sin batería.", "Я говорю́ по телефо́ну.", "Estoy hablando por teléfono.", 6], [108, "компью́тер", "computadora / ordenador", "Мой компью́тер не рабо́тает.", "Mi computadora no funciona.", "Я весь день за компью́тером.", "Paso todo el día frente a la computadora.", 6], [109, "телеви́зор", "televisor", "Вы́ключи, пожа́луйста, телеви́зор.", "Apaga el televisor, por favor.", "Что по телеви́зору?", "¿Qué dan en la tele?", 6], [110, "свет", "luz", "Включи́ свет, пожа́луйста.", "Enciende la luz, por favor.", "Опя́ть нет све́та!", "¡Otra vez se fue la luz!", 6], [111, "стена́", "pared", "Карти́на на стене́.", "El cuadro está en la pared.", "Тут то́нкие сте́ны.", "Aquí las paredes son delgadas.", 6], [112, "пол", "piso / suelo", "Не сиди́ на полу́!", "¡No te sientes en el suelo!", "Пол о́чень холо́дный.", "El suelo está muy frío.", 6], [113, "эта́ж", "piso / planta", "Я живу́ на пя́том этаже́.", "Vivo en el quinto piso.", "На како́й эта́ж вам?", "¿A qué piso va?", 6], [114, "лифт", "ascensor / elevador", "Лифт не рабо́тает.", "El ascensor no funciona.", "Пое́дем на ли́фте.", "Subamos en ascensor.", 6], [115, "ле́стница", "escalera", "Иди́те по ле́стнице.", "Vaya por la escalera.", "Ле́стница там, спра́ва.", "La escalera está allá, a la derecha.", 6], [116, "су́мка", "bolso / bolsa", "Где моя́ су́мка?", "¿Dónde está mi bolso?", "Положи́ в су́мку.", "Guárdalo en el bolso.", 6], [117, "кни́га", "libro", "Кака́я интере́сная кни́га!", "¡Qué libro tan interesante!", "Я чита́ю кни́гу.", "Estoy leyendo un libro.", 6], [118, "ру́чка", "bolígrafo / pluma", "У тебя́ есть ру́чка?", "¿Tienes un bolígrafo?", "Пиши́ ру́чкой, не карандашо́м.", "Escribe con bolígrafo, no con lápiz.", 6], [119, "бума́га", "papel", "Мне нужна́ бума́га.", "Necesito papel.", "Дай мне лист бума́ги.", "Dame una hoja de papel.", 6], [120, "часы́", "reloj", "Мои́ часы́ спеша́т.", "Mi reloj está adelantado.", "Посмотри́ на часы́!", "¡Mira el reloj!", 6], [121, "оде́жда", "ropa", "Где моя́ оде́жда?", "¿Dónde está mi ropa?", "Мне нужна́ тёплая оде́жда.", "Necesito ropa abrigada.", 6], [122, "ку́ртка", "chaqueta / chamarra", "Возьми́ ку́ртку, хо́лодно.", "Lleva una chaqueta, hace frío.", "Ключи́ в ку́ртке.", "Las llaves están en la chaqueta.", 6], [123, "о́бувь", "calzado / zapatos", "Сними́те о́бувь, пожа́луйста.", "Quítese los zapatos, por favor.", "Мне нужна́ но́вая о́бувь.", "Necesito calzado nuevo.", 6], [124, "руба́шка", "camisa", "Кака́я краси́вая руба́шка!", "¡Qué camisa tan bonita!", "Мне нра́вится твоя́ руба́шка.", "Me gusta tu camisa.", 6], [125, "пла́тье", "vestido", "Э́то но́вое пла́тье?", "¿Es un vestido nuevo?", "Она́ в кра́сном пла́тье.", "Ella lleva un vestido rojo.", 6], [126, "ша́пка", "gorro", "Наде́нь ша́пку, хо́лодно!", "¡Ponte el gorro, hace frío!", "Где моя́ ша́пка?", "¿Dónde está mi gorro?", 6], [127, "очки́", "gafas / lentes", "Где мои́ очки́?", "¿Dónde están mis gafas?", "Я без очко́в не ви́жу.", "Sin gafas no veo.", 6], [128, "зо́нтик", "paraguas", "Возьми́ зо́нтик, бу́дет дождь.", "Lleva un paraguas, va a llover.", "Я забы́л зо́нтик в кафе́.", "Olvidé el paraguas en el café.", 6], [129, "пода́рок", "regalo", "Э́то пода́рок для тебя́.", "Este es un regalo para ti.", "Спаси́бо за пода́рок!", "¡Gracias por el regalo!", 6], [130, "фо́то", "foto", "Мо́жно сде́лать фо́то?", "¿Puedo tomar una foto?", "Покажи́ мне фо́то!", "¡Muéstrame la foto!", 6], [131, "еда́", "comida", "Кака́я вку́сная еда́!", "¡Qué comida tan rica!", "Я не ду́маю о еде́.", "No estoy pensando en comida.", 5], [132, "вода́", "agua", "Мо́жно стака́н воды́?", "¿Me da un vaso de agua?", "Вода́ без га́за, пожа́луйста.", "Agua sin gas, por favor.", 5], [133, "хлеб", "pan", "Купи́ хлеб, пожа́луйста.", "Compra pan, por favor.", "У нас нет хле́ба.", "No tenemos pan.", 5], [134, "молоко́", "leche", "Ко́фе с молоко́м, пожа́луйста.", "Café con leche, por favor.", "Молоко́ в холоди́льнике.", "La leche está en el refrigerador.", 5], [135, "чай", "té", "Чай и́ли ко́фе?", "¿Té o café?", "Хо́чешь ещё ча́ю?", "¿Quieres un poco más de té?", 5], [136, "ко́фе", "café", "Я пью ко́фе без са́хара.", "Tomo café sin azúcar.", "Пойдём вы́пьем ко́фе.", "Vamos a tomar un café.", 5], [137, "сок", "jugo / zumo", "Мне апельси́новый сок.", "Para mí, un jugo de naranja.", "Я не пью сок.", "No tomo jugo.", 5], [138, "вино́", "vino", "Бока́л кра́сного вина́, пожа́луйста.", "Una copa de vino tinto, por favor.", "Ты лю́бишь вино́?", "¿Te gusta el vino?", 5], [139, "пи́во", "cerveza", "Два пи́ва, пожа́луйста.", "Dos cervezas, por favor.", "Я не пью пи́во.", "No tomo cerveza.", 5], [140, "мя́со", "carne", "Я не ем мя́со.", "No como carne.", "Суп с мя́сом?", "¿La sopa lleva carne?", 5], [141, "ры́ба", "pescado", "Сего́дня на у́жин ры́ба.", "Hoy hay pescado para cenar.", "Я люблю́ ры́бу.", "Me encanta el pescado.", 5], [142, "ку́рица", "pollo", "Ку́рица о́чень вку́сная.", "El pollo está muy rico.", "Сала́т с ку́рицей, пожа́луйста.", "Ensalada con pollo, por favor.", 5], [143, "яйцо́", "huevo", "На за́втрак я́йца.", "De desayuno hay huevos.", "Купи́ деся́ток яи́ц.", "Compra diez huevos.", 5], [144, "сыр", "queso", "Я обожа́ю сыр!", "¡Me encanta el queso!", "Бутербро́д с сы́ром.", "Sándwich de queso.", 5], [145, "ма́сло", "mantequilla / aceite", "Переда́й ма́сло, пожа́луйста.", "Pasa la mantequilla, por favor.", "Хлеб с ма́слом.", "Pan con mantequilla.", 5], [146, "сала́т", "ensalada", "Я возьму́ сала́т.", "Yo pediré ensalada.", "В сала́те есть лук?", "¿La ensalada tiene cebolla?", 5], [147, "суп", "sopa", "Суп уже́ гото́в.", "La sopa ya está lista.", "Я свари́ла вку́сный суп.", "Preparé una sopa deliciosa.", 5], [148, "карто́шка", "papa / patata", "Я люблю́ жа́реную карто́шку.", "Me encantan las papas fritas.", "Карто́шка уже́ свари́лась.", "Las papas ya se cocieron.", 5], [149, "рис", "arroz", "Ку́рица с ри́сом.", "Pollo con arroz.", "Я свари́л рис.", "Cociné arroz.", 5], [150, "макаро́ны", "pasta / fideos", "На у́жин макаро́ны.", "De cena hay pasta.", "Я не хочу́ макаро́н.", "No quiero pasta.", 5], [151, "о́вощи", "verduras / vegetales", "Я ем мно́го овоще́й.", "Como muchas verduras.", "Купи́ све́жие о́вощи.", "Compra verduras frescas.", 5], [152, "фру́кты", "frutas", "Я люблю́ фру́кты.", "Me encantan las frutas.", "Вот ва́за с фру́ктами.", "Aquí hay un frutero con frutas.", 5], [153, "я́блоко", "manzana", "Хо́чешь зелёное я́блоко?", "¿Quieres una manzana verde?", "Я съел два я́блока.", "Me comí dos manzanas.", 5], [154, "помидо́р", "tomate", "Сала́т из помидо́ров.", "Ensalada de tomate.", "Купи́ килогра́мм помидо́ров.", "Compra un kilo de tomates.", 5], [155, "огуре́ц", "pepino", "Э́то све́жий огуре́ц?", "¿Es un pepino fresco?", "Сала́т из огурцо́в.", "Ensalada de pepinos.", 5], [156, "лук", "cebolla", "Без лу́ка, пожа́луйста.", "Sin cebolla, por favor.", "Я ре́жу лук и пла́чу.", "Estoy picando cebolla y llorando.", 5], [157, "са́хар", "azúcar", "Чай без са́хара, пожа́луйста.", "Té sin azúcar, por favor.", "А где са́хар?", "¿Y dónde está el azúcar?", 5], [158, "соль", "sal", "Переда́й соль, пожа́луйста.", "Pasa la sal, por favor.", "Тут ма́ло со́ли.", "Aquí falta sal.", 5], [159, "торт", "pastel / torta", "Како́й вку́сный торт!", "¡Qué pastel tan delicioso!", "Я испекла́ торт.", "Horneé un pastel.", 5], [160, "шокола́д", "chocolate", "Я обожа́ю шокола́д.", "Me encanta el chocolate.", "Хо́чешь кусо́чек шокола́да?", "¿Quieres un pedacito de chocolate?", 5], [161, "конфе́та", "dulce / bombón", "Возьми́ ещё конфе́ту!", "¡Toma otro dulce!", "Чай с конфе́тами.", "Té con dulces.", 5], [162, "моро́женое", "helado", "Я хочу́ моро́женое!", "¡Quiero helado!", "Ты лю́бишь моро́женое?", "¿Te gusta el helado?", 5], [163, "за́втрак", "desayuno", "Ма́ма, за́втрак гото́в!", "¡Mamá, el desayuno está listo!", "Что у нас на за́втрак?", "¿Qué tenemos de desayuno?", 5], [164, "обе́д", "almuerzo / comida", "Пойдём на обе́д.", "Vamos a almorzar.", "По́сле обе́да я рабо́таю.", "Después del almuerzo trabajo.", 5], [165, "у́жин", "cena", "Что на у́жин?", "¿Qué hay de cena?", "У́жин на столе́!", "¡La cena está en la mesa!", 5], [166, "меню́", "menú / carta", "Мо́жно меню́, пожа́луйста?", "¿Me trae el menú, por favor?", "Э́того нет в меню́.", "Eso no está en el menú.", 5], [167, "счёт", "cuenta", "Принеси́те счёт, пожа́луйста!", "¡Tráiganos la cuenta, por favor!", "Мо́жно счёт, пожа́луйста?", "¿Nos trae la cuenta, por favor?", 5], [168, "таре́лка", "plato", "Дай мне таре́лку.", "Dame un plato.", "Твоя́ таре́лка уже́ пуста́я!", "¡Tu plato ya está vacío!", 5], [169, "ча́шка", "taza", "Ча́шка ча́я, пожа́луйста.", "Una taza de té, por favor.", "Хо́чешь ча́шку ко́фе?", "¿Quieres una taza de café?", 5], [170, "стака́н", "vaso", "Стака́н воды́, пожа́луйста.", "Un vaso de agua, por favor.", "Я разби́л стака́н.", "Rompí un vaso.", 5], [171, "ло́жка", "cuchara", "Дай мне ло́жку.", "Dame una cuchara.", "Суп едя́т ло́жкой.", "La sopa se come con cuchara.", 5], [172, "ви́лка", "tenedor", "У меня́ нет ви́лки.", "No tengo tenedor.", "Где ви́лки и ножи́?", "¿Dónde están los tenedores y cuchillos?", 5], [173, "нож", "cuchillo", "Осторо́жно, нож о́стрый!", "¡Cuidado, el cuchillo está afilado!", "Режь ножо́м, не рука́ми.", "Corta con cuchillo, no con las manos.", 5], [174, "бутербро́д", "sándwich / bocadillo", "Я сде́лал бутербро́д.", "Me preparé un sándwich.", "Хо́чешь бутербро́д с сы́ром?", "¿Quieres un sándwich de queso?", 5], [175, "ка́ша", "avena / papilla", "На за́втрак ка́ша.", "De desayuno hay avena.", "Я люблю́ гре́чневую ка́шу.", "Me encanta la papilla de trigo sarraceno.", 5], [176, "го́род", "ciudad", "Како́й краси́вый го́род!", "¡Qué ciudad tan bonita!", "Я живу́ в го́роде.", "Vivo en la ciudad.", 1], [177, "у́лица", "calle", "На ка́кой у́лице ты живёшь?", "¿En qué calle vives?", "У́лица о́чень шу́мная.", "La calle es muy ruidosa.", 1], [178, "пло́щадь", "plaza", "Встре́тимся на пло́щади.", "Nos vemos en la plaza.", "Кра́сная пло́щадь — э́то где?", "¿Dónde queda la Plaza Roja?", 1], [179, "центр", "centro", "Как дое́хать до це́нтра?", "¿Cómo llego al centro?", "Я живу́ в це́нтре.", "Vivo en el centro.", 1], [180, "магази́н", "tienda", "Магази́н ещё откры́т?", "¿La tienda sigue abierta?", "Я иду́ в магази́н.", "Voy a la tienda.", 1], [181, "рестора́н", "restaurante", "Пойдём в рестора́н!", "¡Vamos a un restaurante!", "Мы у́жинали в рестора́не.", "Cenamos en un restaurante.", 1], [182, "кафе́", "café / cafetería", "Встре́тимся в кафе́.", "Nos vemos en el café.", "Тут ря́дом есть кафе́?", "¿Hay algún café cerca de aquí?", 1], [183, "апте́ка", "farmacia", "Где ближа́йшая апте́ка?", "¿Dónde está la farmacia más cercana?", "Я зайду́ в апте́ку.", "Voy a pasar por la farmacia.", 1], [184, "больни́ца", "hospital", "Он в больни́це.", "Él está en el hospital.", "Где ближа́йшая больни́ца?", "¿Dónde está el hospital más cercano?", 1], [185, "банк", "banco", "Банк закры́т сего́дня.", "El banco está cerrado hoy.", "Мне ну́жно в банк.", "Tengo que ir al banco.", 1], [186, "по́чта", "correos / oficina postal", "Где здесь по́чта?", "¿Dónde queda correos aquí?", "Я иду́ на по́чту.", "Voy a correos.", 1], [187, "гости́ница", "hotel", "Где на́ша гости́ница?", "¿Dónde está nuestro hotel?", "Мы живём в гости́нице.", "Nos alojamos en un hotel.", 1], [188, "музе́й", "museo", "Музе́й откры́т до шести́.", "El museo está abierto hasta las seis.", "Пойдём в музе́й!", "¡Vamos al museo!", 1], [189, "теа́тр", "teatro", "Мы идём в теа́тр.", "Vamos al teatro.", "Я был в Большо́м теа́тре.", "Estuve en el Teatro Bolshói.", 1], [190, "кино́", "cine", "Пойдём в кино́?", "¿Vamos al cine?", "Я давно́ не был в кино́.", "Hace mucho que no voy al cine.", 1], [191, "парк", "parque", "Пойдём гуля́ть в парк.", "Vamos a pasear al parque.", "Де́ти игра́ют в па́рке.", "Los niños juegan en el parque.", 1], [192, "шко́ла", "escuela / colegio", "Где твоя́ шко́ла?", "¿Dónde está tu escuela?", "Де́ти ещё в шко́ле.", "Los niños todavía están en la escuela.", 1], [193, "университе́т", "universidad", "Я учу́сь в университе́те.", "Estudio en la universidad.", "Университе́т ря́дом с до́мом.", "La universidad está cerca de casa.", 1], [194, "метро́", "metro", "Где ста́нция метро́?", "¿Dónde está la estación de metro?", "Я е́ду на метро́.", "Voy en metro.", 1], [195, "авто́бус", "autobús / bus", "Где авто́бус но́мер пять?", "¿Dónde pasa el autobús número cinco?", "Я опозда́л на авто́бус.", "Perdí el autobús.", 1], [196, "по́езд", "tren", "Когда́ по́езд в Москву́?", "¿Cuándo sale el tren a Moscú?", "Я люблю́ е́здить на по́езде.", "Me encanta viajar en tren.", 1], [197, "маши́на", "coche / auto / carro", "У тебя́ есть маши́на?", "¿Tienes coche?", "Пое́дем на маши́не.", "Vamos en coche.", 1], [198, "такси́", "taxi", "Я вы́зову такси́.", "Pediré un taxi.", "Такси́ уже́ ждёт.", "El taxi ya está esperando.", 1], [199, "самолёт", "avión", "Наш самолёт опа́здывает.", "Nuestro avión viene retrasado.", "Я бою́сь лета́ть на самолёте.", "Me da miedo volar en avión.", 1], [200, "аэропо́рт", "aeropuerto", "Как дое́хать до аэропо́рта?", "¿Cómo llego al aeropuerto?", "Я уже́ в аэропорту́.", "Ya estoy en el aeropuerto.", 1], [201, "вокза́л", "estación de tren", "Встре́тимся на вокза́ле.", "Nos vemos en la estación.", "Мне ну́жно на вокза́л.", "Tengo que ir a la estación.", 1], [202, "остано́вка", "parada (de bus)", "Где остано́вка авто́буса?", "¿Dónde está la parada del autobús?", "Вам на сле́дующей остано́вке.", "Usted baja en la siguiente parada.", 1], [203, "биле́т", "boleto / billete", "Оди́н биле́т до Москвы́.", "Un boleto a Moscú.", "Я забы́л биле́ты до́ма!", "¡Olvidé los boletos en casa!", 1], [204, "доро́га", "camino / carretera", "Доро́га занима́ет час.", "El camino toma una hora.", "Я уже́ в доро́ге.", "Ya voy en camino.", 1], [205, "мост", "puente", "Иди́те че́рез мост.", "Cruce el puente.", "Встре́тимся у моста́.", "Nos vemos junto al puente.", 1], [206, "страна́", "país", "Кака́я краси́вая страна́!", "¡Qué país tan bonito!", "Из како́й ты страны́?", "¿De qué país eres?", 1], [207, "па́спорт", "pasaporte", "Ваш па́спорт, пожа́луйста.", "Su pasaporte, por favor.", "Я потеря́л па́спорт!", "¡Perdí mi pasaporte!", 1], [208, "чемода́н", "maleta", "Мой чемода́н не пришёл.", "Mi maleta no llegó.", "Я ещё не собра́л чемода́н.", "Todavía no he hecho la maleta.", 1], [209, "ка́рта", "mapa / tarjeta", "Покажи́ на ка́рте.", "Muéstrame en el mapa.", "Мо́жно заплати́ть ка́ртой?", "¿Se puede pagar con tarjeta?", 1], [210, "ме́сто", "lugar / asiento", "Э́то ме́сто свобо́дно?", "¿Está libre este asiento?", "Како́е краси́вое ме́сто!", "¡Qué lugar tan bonito!", 1], [211, "про́бка", "atasco / tráfico", "Я стою́ в про́бке.", "Estoy atrapado en el tráfico.", "Сего́дня ужа́сные про́бки.", "Hoy hay un tráfico terrible.", 1], [212, "ры́нок", "mercado", "Пойдём на ры́нок.", "Vamos al mercado.", "Я купи́л э́то на ры́нке.", "Compré esto en el mercado.", 1], [213, "а́дрес", "dirección", "Како́й у вас а́дрес?", "¿Cuál es su dirección?", "Напиши́ мне а́дрес.", "Escríbeme la dirección.", 1], [214, "путеше́ствие", "viaje", "Как прошло́ путеше́ствие?", "¿Cómo estuvo el viaje?", "Я мечта́ю о путеше́ствии.", "Sueño con hacer un viaje.", 1], [215, "о́тпуск", "vacaciones", "Я в о́тпуске!", "¡Estoy de vacaciones!", "Когда́ у тебя́ о́тпуск?", "¿Cuándo son tus vacaciones?", 1], [216, "вре́мя", "tiempo", "У меня́ нет вре́мени.", "No tengo tiempo.", "Ско́лько сейча́с вре́мени?", "¿Qué hora es ahora?", 13], [217, "час", "hora", "Сейча́с два часа́.", "Son las dos.", "Я ждал це́лый час!", "¡Esperé una hora entera!", 13], [218, "мину́та", "minuto", "Подожди́ одну́ мину́ту!", "¡Espera un minuto!", "Я бу́ду че́рез пять мину́т.", "Estaré allí en cinco minutos.", 13], [219, "секу́нда", "segundo", "Одну́ секу́нду, пожа́луйста.", "Un segundo, por favor.", "Э́то займёт секу́нду.", "Esto tomará un segundo.", 13], [220, "день", "día", "Хоро́шего тебе́ дня!", "¡Que tengas un buen día!", "Како́й сего́дня день?", "¿Qué día es hoy?", 13], [221, "ночь", "noche", "Споко́йной но́чи, ма́ма!", "¡Buenas noches, mamá!", "Я не спал всю ночь.", "No dormí en toda la noche.", 13], [222, "у́тро", "mañana (parte del día)", "До́брое у́тро, со́лнце!", "¡Buenos días, sol!", "Я бе́гаю по утра́м.", "Salgo a correr por las mañanas.", 13], [223, "ве́чер", "tarde / noche", "До́брый ве́чер, друзья́!", "¡Buenas tardes, amigos!", "Что ты де́лаешь ве́чером?", "¿Qué haces esta noche?", 13], [224, "неде́ля", "semana", "Уви́димся на сле́дующей неде́ле.", "Nos vemos la próxima semana.", "Я рабо́таю всю неде́лю.", "Trabajo toda la semana.", 13], [225, "ме́сяц", "mes", "Я здесь уже́ ме́сяц.", "Ya llevo aquí un mes.", "Уви́димся че́рез ме́сяц.", "Nos vemos en un mes.", 13], [226, "год", "año", "С Но́вым го́дом!", "¡Feliz Año Nuevo!", "Я учу́ ру́сский уже́ год.", "Llevo un año estudiando ruso.", 13], [227, "сего́дня", "hoy", "Что ты де́лаешь сего́дня?", "¿Qué haces hoy?", "Сего́дня о́чень жа́рко.", "Hoy hace mucho calor.", 13], [228, "вчера́", "ayer", "Вчера́ я был до́ма.", "Ayer estuve en casa.", "Где ты был вчера́?", "¿Dónde estuviste ayer?", 13], [229, "за́втра", "mañana (día siguiente)", "Ну всё, до за́втра!", "Bueno, ¡hasta mañana!", "Что ты де́лаешь за́втра?", "¿Qué vas a hacer mañana?", 13], [230, "сейча́с", "ahora / enseguida", "Я сейча́с прие́ду.", "Ya voy enseguida.", "Где ты сейча́с?", "¿Dónde estás ahora?", 13], [231, "пото́м", "después / luego", "Я сде́лаю э́то пото́м.", "Lo haré después.", "Снача́ла рабо́та, пото́м о́тдых.", "Primero el trabajo, luego el descanso.", 13], [232, "ра́но", "temprano", "Я встаю́ ра́но.", "Me levanto temprano.", "Ещё ра́но, спи!", "¡Todavía es temprano, duerme!", 13], [233, "по́здно", "tarde", "Уже́ по́здно, пора́ спать.", "Ya es tarde, es hora de dormir.", "Лу́чше по́здно, чем никогда́.", "Más vale tarde que nunca.", 13], [234, "всегда́", "siempre", "Я всегда́ пью ко́фе у́тром.", "Siempre tomo café por la mañana.", "Ты всегда́ опа́здываешь!", "¡Siempre llegas tarde!", 13], [235, "никогда́", "nunca", "Я никогда́ не был в Москве́.", "Nunca he estado en Moscú.", "Никогда́ не сдава́йся!", "¡Nunca te rindas!", 13], [236, "иногда́", "a veces", "Иногда́ я гото́влю борщ.", "A veces preparo borsch.", "Я иногда́ забыва́ю слова́.", "A veces olvido palabras.", 13], [237, "ча́сто", "a menudo / frecuentemente", "Я ча́сто быва́ю здесь.", "Vengo aquí a menudo.", "Как ча́сто ты занима́ешься?", "¿Qué tan seguido estudias?", 13], [238, "ре́дко", "rara vez / pocas veces", "Я ре́дко смотрю́ телеви́зор.", "Rara vez veo televisión.", "Мы ре́дко ви́димся.", "Nos vemos muy poco.", 13], [239, "уже́", "ya", "Я уже́ до́ма.", "Ya estoy en casa.", "Ты уже́ пообе́дал?", "¿Ya almorzaste?", 13], [240, "ещё", "todavía / aún / más", "Я ещё на рабо́те.", "Todavía estoy en el trabajo.", "Ещё ча́ю, пожа́луйста.", "Más té, por favor.", 13], [241, "ско́ро", "pronto", "Я ско́ро бу́ду.", "Estaré allí pronto.", "Ско́ро Но́вый год!", "¡Pronto será Año Nuevo!", 13], [242, "давно́", "hace mucho tiempo", "Мы давно́ не ви́делись!", "¡Hace mucho que no nos vemos!", "Я давно́ хоте́л спроси́ть.", "Hace tiempo quería preguntarte.", 13], [243, "понеде́льник", "lunes", "Уви́димся в понеде́льник.", "Nos vemos el lunes.", "Я не люблю́ понеде́льники.", "No me gustan los lunes.", 13], [244, "пя́тница", "viernes", "Ура́, наконе́ц пя́тница!", "¡Hurra, por fin es viernes!", "Что ты де́лаешь в пя́тницу?", "¿Qué haces el viernes?", 13], [245, "суббо́та", "sábado", "В суббо́ту я отдыха́ю.", "El sábado descanso.", "Суббо́та — мой люби́мый день.", "El sábado es mi día favorito.", 13], [246, "воскресе́нье", "domingo", "В воскресе́нье мы е́дем к ба́бушке.", "El domingo vamos a casa de la abuela.", "Воскресе́нье — день о́тдыха.", "El domingo es día de descanso.", 13], [247, "выходны́е", "fin de semana", "Как прошли́ выходны́е?", "¿Cómo estuvo el fin de semana?", "Что ты де́лаешь на выходны́х?", "¿Qué haces el fin de semana?", 13], [248, "ле́то", "verano", "Я люблю́ ле́то.", "Me encanta el verano.", "Ле́том мы е́дем на мо́ре.", "En verano vamos al mar.", 13], [249, "зима́", "invierno", "В Росси́и холо́дная зима́.", "En Rusia el invierno es frío.", "Зимо́й я ката́юсь на лы́жах.", "En invierno esquío.", 13], [250, "весна́", "primavera", "Наконе́ц пришла́ весна́!", "¡Por fin llegó la primavera!", "Весно́й всё цветёт.", "En primavera todo florece.", 13], [251, "о́сень", "otoño", "Я люблю́ золоту́ю о́сень.", "Me encanta el otoño dorado.", "О́сенью ча́сто идёт дождь.", "En otoño llueve a menudo.", 13], [252, "пра́здник", "fiesta / festivo", "С пра́здником вас, друзья́!", "¡Felices fiestas, amigos!", "Како́й сего́дня пра́здник?", "¿Qué se celebra hoy?", 13], [253, "день рожде́ния", "cumpleaños", "С днём рожде́ния!", "¡Feliz cumpleaños!", "Когда́ у тебя́ день рожде́ния?", "¿Cuándo es tu cumpleaños?", 13], [254, "пого́да", "clima / tiempo", "Кака́я сего́дня пого́да?", "¿Cómo está el clima hoy?", "Сего́дня отли́чная пого́да!", "¡Hoy hace un clima excelente!", 7], [255, "со́лнце", "sol", "Сего́дня све́тит со́лнце.", "Hoy brilla el sol.", "Я сижу́ на со́лнце.", "Estoy tomando el sol.", 7], [256, "дождь", "lluvia", "На у́лице идёт дождь.", "Afuera está lloviendo.", "Я попа́л под дождь.", "Me agarró la lluvia.", 7], [257, "снег", "nieve", "Смотри́, идёт снег!", "¡Mira, está nevando!", "Ско́лько сне́га вы́пало!", "¡Cuánta nieve ha caído!", 7], [258, "ве́тер", "viento", "Сего́дня си́льный ве́тер.", "Hoy hace mucho viento.", "Окно́ откры́лось от ве́тра.", "La ventana se abrió por el viento.", 7], [259, "жа́рко", "calor / caluroso", "Мне о́чень жа́рко.", "Tengo mucho calor.", "Сего́дня о́чень жа́рко.", "Hoy hace mucho calor.", 7], [260, "хо́лодно", "frío (clima/sensación)", "Закро́й окно́, хо́лодно!", "¡Cierra la ventana, hace frío!", "На у́лице хо́лодно.", "Afuera hace frío.", 7], [261, "тепло́", "templado / cálido", "Сего́дня на у́лице тепло́.", "Hoy hace un día templado afuera.", "Оде́нься тепло́, там ве́тер!", "¡Abrígate bien, hace viento allá afuera!", 7], [262, "не́бо", "cielo", "Како́е голубо́е не́бо!", "¡Qué cielo tan azul!", "Смотри́ на не́бо!", "¡Mira al cielo!", 7], [263, "мо́ре", "mar", "Я хочу́ на мо́ре.", "Quiero ir al mar.", "Мы отдыха́ли на мо́ре.", "Vacacionamos en el mar.", 7], [264, "река́", "río", "Пойдём гуля́ть к реке́.", "Vamos a pasear al río.", "Река́ ещё холо́дная.", "El río todavía está frío.", 7], [265, "лес", "bosque", "Мы гуля́ем в лесу́.", "Paseamos por el bosque.", "Пое́дем в лес за гриба́ми.", "Vamos al bosque a recoger setas.", 7], [266, "гора́", "montaña", "Мы бы́ли в гора́х.", "Estuvimos en las montañas.", "Кака́я высо́кая гора́!", "¡Qué montaña tan alta!", 7], [267, "де́рево", "árbol", "Ко́шка на де́реве!", "¡El gato está en el árbol!", "Како́е ста́рое де́рево!", "¡Qué árbol tan viejo!", 7], [268, "цвето́к", "flor", "Я купи́л тебе́ цветы́.", "Te compré flores.", "Како́й краси́вый цвето́к!", "¡Qué flor tan bonita!", 7], [269, "приро́да", "naturaleza", "Я люблю́ приро́ду.", "Me encanta la naturaleza.", "Здесь така́я приро́да!", "¡Aquí hay una naturaleza increíble!", 7], [270, "соба́ка", "perro", "У меня́ есть соба́ка.", "Tengo un perro.", "Я гуля́ю с соба́кой.", "Estoy paseando con el perro.", 7], [271, "ко́шка", "gato", "Ко́шка спит на дива́не.", "El gato duerme en el sofá.", "Покорми́ ко́шку, пожа́луйста.", "Alimenta al gato, por favor.", 7], [272, "голова́", "cabeza", "У меня́ боли́т голова́.", "Me duele la cabeza.", "У меня́ голова́ кру́жится.", "Me da vueltas la cabeza.", 0], [273, "глаз", "ojo", "У неё краси́вые глаза́.", "Ella tiene ojos hermosos.", "Закро́й глаза́ и слу́шай.", "Cierra los ojos y escucha.", 0], [274, "рука́", "mano / brazo", "Дай мне ру́ку.", "Dame la mano.", "Помо́й ру́ки пе́ред едо́й!", "¡Lávate las manos antes de comer!", 0], [275, "нога́", "pierna / pie", "У меня́ боли́т нога́.", "Me duele la pierna.", "Я весь день на нога́х.", "Llevo todo el día de pie.", 0], [276, "живо́т", "estómago / barriga", "У меня́ боли́т живо́т.", "Me duele el estómago.", "У меня́ живо́т урчи́т.", "Me ruge el estómago.", 0], [277, "спина́", "espalda", "У меня́ боли́т спина́.", "Me duele la espalda.", "Держи́ спи́ну пря́мо!", "¡Mantén la espalda recta!", 0], [278, "зуб", "diente / muela", "У меня́ боли́т зуб.", "Me duele una muela.", "Не забу́дь почи́стить зу́бы!", "¡No olvides cepillarte los dientes!", 0], [279, "у́хо", "oreja / oído", "У меня́ боли́т у́хо.", "Me duele el oído.", "Я пло́хо слы́шу э́тим у́хом.", "Oigo mal por este oído.", 0], [280, "нос", "nariz", "У меня́ зало́жен нос.", "Tengo la nariz tapada.", "Не суй нос в чужи́е дела́!", "¡No metas la nariz en asuntos ajenos!", 0], [281, "лицо́", "cara / rostro", "У тебя́ на лице́ шокола́д.", "Tienes chocolate en la cara.", "Умо́й лицо́ холо́дной водо́й.", "Lávate la cara con agua fría.", 0], [282, "во́лосы", "cabello / pelo", "У неё дли́нные во́лосы.", "Ella tiene el pelo largo.", "Мне на́до подстри́чь во́лосы.", "Tengo que cortarme el pelo.", 0], [283, "се́рдце", "corazón", "У него́ до́брое се́рдце.", "Él tiene buen corazón.", "Я люблю́ тебя́ всем се́рдцем.", "Te amo con todo mi corazón.", 0], [284, "здоро́вье", "salud", "Как здоро́вье ма́мы?", "¿Cómo está la salud de tu mamá?", "За ва́ше здоро́вье!", "¡A su salud!", 0], [285, "лека́рство", "medicina / medicamento", "Ты при́нял лека́рство?", "¿Tomaste la medicina?", "Мне ну́жно лека́рство от ка́шля.", "Necesito medicina para la tos.", 0], [286, "температу́ра", "temperatura / fiebre", "У меня́ температу́ра.", "Tengo fiebre.", "Кака́я сего́дня температу́ра?", "¿Qué temperatura hace hoy?", 0], [287, "больно́й", "enfermo", "Я бо́лен, оста́нусь до́ма.", "Estoy enfermo, me quedaré en casa.", "У меня́ больно́й зуб.", "Tengo una muela mala.", 0], [288, "боле́ть", "doler / estar enfermo", "Что у вас боли́т?", "¿Qué le duele?", "Я боле́ю уже́ неде́лю.", "Llevo una semana enfermo.", 0], [289, "спорт", "deporte", "Я занима́юсь спо́ртом.", "Hago deporte.", "Ты лю́бишь спорт?", "¿Te gusta el deporte?", 0], [290, "душ", "ducha", "Я в ду́ше!", "¡Estoy en la ducha!", "Я приму́ душ.", "Me daré una ducha.", 0], [291, "рабо́та", "trabajo", "Я иду́ на рабо́ту.", "Voy al trabajo.", "Я ещё на рабо́те.", "Todavía estoy en el trabajo.", 15], [292, "о́фис", "oficina", "Я сего́дня в о́фисе.", "Hoy estoy en la oficina.", "Наш о́фис в це́нтре.", "Nuestra oficina está en el centro.", 15], [293, "встре́ча", "reunión / cita", "У меня́ встре́ча в три.", "Tengo una reunión a las tres.", "Я опа́здываю на встре́чу!", "¡Llego tarde a la reunión!", 15], [294, "вопро́с", "pregunta", "Мо́жно оди́н вопро́с?", "¿Puedo hacer una pregunta?", "У меня́ есть вопро́с.", "Tengo una pregunta.", 15], [295, "отве́т", "respuesta", "Я жду отве́та.", "Estoy esperando una respuesta.", "Э́то пра́вильный отве́т!", "¡Esa es la respuesta correcta!", 15], [296, "сло́во", "palabra", "Я не зна́ю э́того сло́ва.", "No conozco esta palabra.", "Что зна́чит э́то сло́во?", "¿Qué significa esta palabra?", 15], [297, "язы́к", "idioma / lengua", "Ру́сский язы́к — краси́вый.", "El idioma ruso es hermoso.", "Я учу́ ру́сский язы́к.", "Estoy aprendiendo ruso.", 15], [298, "уро́к", "clase / lección", "У меня́ уро́к в пять.", "Tengo clase a las cinco.", "Я опозда́л на уро́к.", "Llegué tarde a clase.", 15], [299, "дома́шнее зада́ние", "tarea (escolar)", "Ты сде́лал дома́шнее зада́ние?", "¿Hiciste la tarea?", "У меня́ мно́го дома́шнего зада́ния.", "Tengo mucha tarea.", 15], [300, "пробле́ма", "problema", "Да, без пробле́м!", "¡Sí, sin problema!", "У нас пробле́ма.", "Tenemos un problema.", 15], [301, "де́ло", "asunto / negocio", "Приве́т, как дела́?", "Hola, ¿cómo van las cosas?", "В чём де́ло?", "¿Qué pasa? / ¿Cuál es el asunto?", 15], [302, "письмо́", "carta / correo", "Я написа́л письмо́.", "Escribí una carta.", "Ты получи́л моё письмо́?", "¿Recibiste mi correo?", 15], [303, "сообще́ние", "mensaje", "Я отпра́вил тебе́ сообще́ние.", "Te envié un mensaje.", "Прочита́й моё сообще́ние!", "¡Lee mi mensaje!", 15], [304, "и́мя", "nombre", "Како́е краси́вое и́мя!", "¡Qué nombre tan bonito!", "Как ва́ше и́мя?", "¿Cómo se llama usted?", 15], [305, "но́мер", "número", "Дай мне свой но́мер.", "Dame tu número.", "Како́й но́мер ко́мнаты?", "¿Cuál es el número de habitación?", 15], [306, "пра́вда", "verdad", "Неуже́ли э́то пра́вда?", "¿De verdad es cierto?", "Скажи́ мне пра́вду.", "Dime la verdad.", 15], [307, "иде́я", "idea", "Э́то хоро́шая иде́я!", "¡Es una buena idea!", "У меня́ есть иде́я.", "Tengo una idea.", 15], [308, "по́мощь", "ayuda", "Мне нужна́ по́мощь.", "Necesito ayuda.", "Спаси́бо за по́мощь!", "¡Gracias por la ayuda!", 15], [309, "оши́бка", "error", "Я сде́лал оши́бку.", "Cometí un error.", "Тут, ка́жется, оши́бка.", "Aquí parece haber un error.", 15], [310, "исто́рия", "historia", "Кака́я смешна́я исто́рия!", "¡Qué historia tan graciosa!", "Я люблю́ исто́рию Росси́и.", "Me encanta la historia de Rusia.", 15], [311, "фильм", "película", "Како́й хоро́ший фильм!", "¡Qué buena película!", "Пойдём на фильм?", "¿Vamos a ver una película?", 15], [312, "му́зыка", "música", "Я люблю́ ру́сскую му́зыку.", "Me encanta la música rusa.", "Кака́я гро́мкая му́зыка!", "¡Qué música tan fuerte!", 15], [313, "пе́сня", "canción", "Кака́я краси́вая пе́сня!", "¡Qué canción tan bonita!", "Я зна́ю э́ту пе́сню!", "¡Conozco esta canción!", 15], [314, "игра́", "juego", "Э́то про́сто игра́.", "Es solo un juego.", "Дава́й сыгра́ем в игру́!", "¡Juguemos un juego!", 15], [315, "профе́ссия", "profesión", "Кто вы по профе́ссии?", "¿A qué se dedica usted?", "Кака́я у тебя́ профе́ссия?", "¿Cuál es tu profesión?", 15], [316, "студе́нт", "estudiante", "Я студе́нт, учу́ ру́сский.", "Soy estudiante, estudio ruso.", "Мы бы́ли студе́нтами вме́сте.", "Fuimos estudiantes juntos.", 15], [317, "экза́мен", "examen", "У меня́ за́втра экза́мен!", "¡Mañana tengo examen!", "Я сдал экза́мен!", "¡Aprobé el examen!", 15], [318, "интерне́т", "internet", "Тут есть интерне́т?", "¿Hay internet aquí?", "Я нашёл э́то в интерне́те.", "Lo encontré en internet.", 15], [319, "де́ньги", "dinero", "У меня́ нет де́нег.", "No tengo dinero.", "Де́ньги не пробле́ма.", "El dinero no es problema.", 11], [320, "цена́", "precio", "Кака́я цена́ у э́той ку́ртки?", "¿Cuál es el precio de esta chaqueta?", "Э́то хоро́шая цена́!", "¡Es un buen precio!", 11], [321, "рубль", "rublo", "Э́то сто́ит сто рубле́й.", "Esto cuesta cien rublos.", "У меня́ то́лько оди́н рубль.", "Solo tengo un rublo.", 11], [322, "сда́ча", "cambio / vuelto", "Вот ва́ша сда́ча.", "Aquí tiene su cambio.", "Сда́чи не на́до, спаси́бо.", "Quédese con el cambio, gracias.", 11], [323, "ски́дка", "descuento", "У вас есть ски́дка?", "¿Tienen descuento?", "Я купи́л э́то со ски́дкой.", "Compré esto con descuento.", 11], [324, "паке́т", "bolsa (plástica)", "Вам ну́жен паке́т?", "¿Necesita una bolsa?", "Да, оди́н паке́т, пожа́луйста.", "Sí, una bolsa, por favor.", 11], [325, "ка́сса", "caja (de pago)", "Скажи́те, где ка́сса?", "Disculpe, ¿dónde está la caja?", "Плати́те в ка́ссу.", "Pague en caja.", 11], [326, "разме́р", "talla / tamaño", "Како́й у вас разме́р?", "¿Qué talla usa?", "Есть друго́й разме́р?", "¿Tiene otra talla?", 11], [327, "нали́чные", "efectivo", "Мо́жно заплати́ть нали́чными?", "¿Se puede pagar en efectivo?", "У меня́ нет нали́чных.", "No tengo efectivo.", 11], [328, "проду́кты", "víveres / compras", "Я купи́л проду́кты.", "Compré víveres.", "Ну́жно купи́ть проду́кты.", "Hay que comprar comida.", 11], [329, "чек", "recibo / ticket", "Вам ну́жен чек?", "¿Necesita el recibo?", "Сохрани́ чек, пожа́луйста.", "Guarde el recibo, por favor.", 11], [330, "до́рого", "caro", "Э́то сли́шком до́рого.", "Esto es demasiado caro.", "Здесь всё до́рого.", "Aquí todo es caro.", 11], [331, "дёшево", "barato", "Тут дёшево и вку́сно.", "Aquí es barato y rico.", "Я купи́л э́то дёшево.", "Lo compré barato.", 11], [332, "любо́вь", "amor", "Э́то любо́вь с пе́рвого взгля́да!", "¡Es amor a primera vista!", "Я ве́рю в любо́вь.", "Creo en el amor.", 4], [333, "рад", "contento / alegre", "Я рад тебя́ ви́деть!", "¡Me alegro de verte!", "О́чень ра́да познако́миться!", "¡Mucho gusto en conocerle!", 4], [334, "уста́лый", "cansado", "Я так уста́л!", "¡Estoy tan cansado!", "У тебя́ уста́лый вид.", "Tienes cara de cansado.", 4], [335, "голо́дный", "hambriento", "Я о́чень голо́дный!", "¡Tengo mucha hambre!", "Ты не голо́дная?", "¿No tienes hambre?", 4], [336, "гото́в", "listo / preparado", "Всё, я гото́в!", "¡Listo, ya estoy preparado!", "Иди́ есть, у́жин гото́в!", "¡Ven a comer, la cena está lista!", 4], [337, "согла́сен", "de acuerdo", "Я согла́сен с тобо́й.", "Estoy de acuerdo contigo.", "Ты со мной согла́сна?", "¿Estás de acuerdo conmigo?", 4], [338, "за́нят", "ocupado", "Я сейча́с за́нят.", "Ahora estoy ocupado.", "Ты занята́ за́втра?", "¿Estás ocupada mañana?", 4], [339, "до́лжен", "deber / tener que", "Я до́лжен идти́.", "Tengo que irme.", "Ты должна́ мне помо́чь!", "¡Tienes que ayudarme!", 4], [340, "ску́чно", "aburrido", "Мне здесь ску́чно.", "Aquí me aburro.", "Тут так ску́чно!", "¡Aquí es tan aburrido!", 4], [341, "интере́сно", "interesante", "Как э́то интере́сно!", "¡Qué interesante!", "Мне интере́сно, что он ска́жет.", "Me pregunto qué dirá.", 4], [342, "стра́шно", "asustado / da miedo", "Мне немно́го стра́шно.", "Tengo un poco de miedo.", "Не бо́йся, э́то не стра́шно.", "No temas, no da miedo.", 4], [343, "жаль", "lástima / pena", "Как жаль, что ты уезжа́ешь!", "¡Qué lástima que te vayas!", "Мне о́чень жаль.", "Lo siento mucho.", 4], [344, "настрое́ние", "ánimo / humor", "У меня́ хоро́шее настрое́ние.", "Estoy de buen ánimo.", "Как настрое́ние сего́дня?", "¿Cómo estás de ánimo hoy?", 4], [345, "счастли́вый", "feliz", "Я о́чень счастли́в!", "¡Estoy muy feliz!", "Счастли́вого тебе́ пути́!", "¡Que tengas un feliz viaje!", 4], [346, "гру́стно", "triste", "Мне сего́дня гру́стно.", "Hoy me siento triste.", "Почему́ тебе́ гру́стно?", "¿Por qué estás triste?", 4], [347, "быть", "ser / estar", "Я бу́ду до́ма ве́чером.", "Estaré en casa por la noche.", "Где ты был вчера́?", "¿Dónde estuviste ayer?", 3], [348, "есть", "comer", "Я хочу́ есть!", "¡Quiero comer!", "Что ты ешь?", "¿Qué estás comiendo?", 3], [349, "пить", "beber / tomar", "Что ты пьёшь?", "¿Qué estás tomando?", "Я не пью ко́фе.", "No tomo café.", 3], [350, "идти́", "ir (a pie, ahora)", "Куда́ ты идёшь?", "¿Adónde vas?", "На у́лице идёт снег.", "Afuera está nevando.", 3], [351, "ходи́ть", "ir (a pie, habitualmente)", "Я хожу́ в спортза́л.", "Voy al gimnasio.", "Ты ходи́л в магази́н?", "¿Fuiste a la tienda?", 3], [352, "е́хать", "ir (en transporte, ahora)", "Я е́ду домо́й.", "Voy a casa.", "Куда́ мы е́дем?", "¿Adónde vamos?", 3], [353, "е́здить", "ir / viajar (habitualmente)", "Я е́зжу на рабо́ту на метро́.", "Voy al trabajo en metro.", "Ты е́здил в Росси́ю?", "¿Has viajado a Rusia?", 3], [354, "де́лать", "hacer", "Что ты де́лаешь?", "¿Qué estás haciendo?", "Что мне де́лать?", "¿Qué debo hacer?", 3], [355, "сде́лать", "hacer (terminar de hacer)", "Я всё сде́лал.", "Ya lo hice todo.", "Сде́лай э́то, пожа́луйста.", "Hazlo, por favor.", 3], [356, "говори́ть", "hablar / decir", "Вы говори́те по-англи́йски?", "¿Habla usted inglés?", "Говори́ ме́дленнее, пожа́луйста.", "Habla más despacio, por favor.", 3], [357, "сказа́ть", "decir / contar", "Как сказа́ть по-ру́сски «hello»?", "¿Cómo se dice «hola» en ruso?", "Что он сказа́л?", "¿Qué dijo él?", 3], [358, "знать", "saber / conocer", "Я не зна́ю.", "No lo sé.", "Ты зна́ешь, где он?", "¿Sabes dónde está él?", 3], [359, "понима́ть", "entender / comprender", "Я не понима́ю.", "No entiendo.", "Вы меня́ понима́ете?", "¿Me entiende usted?", 3], [360, "поня́ть", "entender (captar)", "А, тепе́рь я по́нял!", "¡Ah, ahora entiendo!", "Ты всё поняла́?", "¿Entendiste todo?", 3], [361, "ду́мать", "pensar / creer", "Я ду́маю, да.", "Creo que sí.", "О чём ты ду́маешь?", "¿En qué piensas?", 3], [362, "хоте́ть", "querer", "Я хочу́ ко́фе.", "Quiero un café.", "Что ты хо́чешь?", "¿Qué quieres?", 3], [363, "мочь", "poder", "Я не могу́.", "No puedo.", "Мо́жешь мне помо́чь?", "¿Puedes ayudarme?", 3], [364, "люби́ть", "amar / gustar mucho", "Я люблю́ тебя́.", "Te amo.", "Что ты лю́бишь де́лать?", "¿Qué te gusta hacer?", 3], [365, "нра́виться", "gustar", "Мне нра́вится э́тот го́род.", "Me gusta esta ciudad.", "Тебе́ понра́вился фильм?", "¿Te gustó la película?", 3], [366, "жить", "vivir", "Где ты живёшь?", "¿Dónde vives?", "Я живу́ в Пари́же.", "Vivo en París.", 3], [367, "рабо́тать", "trabajar", "Где ты рабо́таешь?", "¿Dónde trabajas?", "Банкома́т не рабо́тает.", "El cajero automático no funciona.", 3], [368, "учи́ть", "estudiar / aprender", "Я учу́ ру́сский.", "Estoy aprendiendo ruso.", "Учи́ но́вые слова́!", "¡Aprende palabras nuevas!", 3], [369, "учи́ться", "estudiar (en institución)", "Я учу́сь в университе́те.", "Estudio en la universidad.", "Где ты у́чишься?", "¿Dónde estudias?", 3], [370, "чита́ть", "leer", "Что ты чита́ешь?", "¿Qué estás leyendo?", "Я люблю́ чита́ть.", "Me encanta leer.", 3], [371, "писа́ть", "escribir", "Пиши́ мне ча́ще!", "¡Escríbeme más seguido!", "Я пишу́ письмо́.", "Estoy escribiendo una carta.", 3], [372, "слу́шать", "escuchar", "Слу́шай меня́ внима́тельно!", "¡Escúchame con atención!", "Я слу́шаю му́зыку.", "Estoy escuchando música.", 3], [373, "слы́шать", "oír", "Я тебя́ не слы́шу.", "No te oigo.", "Ты слы́шал но́вость?", "¿Oíste la noticia?", 3], [374, "смотре́ть", "mirar / ver", "Смотри́, како́й снег!", "¡Mira cuánta nieve!", "Я смотрю́ фильм.", "Estoy viendo una película.", 3], [375, "ви́деть", "ver", "Я тебя́ ви́жу!", "¡Te veo!", "Ты ви́дел мои́ ключи́?", "¿Has visto mis llaves?", 3], [376, "спать", "dormir", "Я хочу́ спать.", "Tengo sueño.", "Ты уже́ спишь?", "¿Ya estás durmiendo?", 3], [377, "встава́ть", "levantarse", "Я встаю́ в семь.", "Me levanto a las siete.", "Встава́й, уже́ по́здно!", "¡Levántate, ya es tarde!", 3], [378, "сиде́ть", "estar sentado", "Сиди́, я сам.", "Quédate sentado, yo lo hago.", "Я сижу́ в кафе́.", "Estoy sentado en un café.", 3], [379, "стоя́ть", "estar de pie", "Почему́ ты стои́шь? Сади́сь!", "¿Por qué estás de pie? ¡Siéntate!", "Маши́на стои́т у до́ма.", "El coche está estacionado junto a la casa.", 3], [380, "лежа́ть", "estar acostado / estar puesto", "Ключи́ лежа́т на столе́.", "Las llaves están sobre la mesa.", "Я лежу́ на дива́не.", "Estoy acostado en el sofá.", 3], [381, "положи́ть", "poner / colocar", "Положи́ ключи́ на стол.", "Pon las llaves sobre la mesa.", "Куда́ ты положи́л па́спорт?", "¿Dónde pusiste el pasaporte?", 3], [382, "брать", "tomar / llevar", "Я всегда́ беру́ зо́нтик.", "Siempre llevo paraguas.", "Не бери́ мою́ ру́чку!", "¡No tomes mi bolígrafo!", 3], [383, "взять", "tomar / agarrar", "Я возьму́ сала́т.", "Pediré ensalada.", "Возьми́ ку́ртку, хо́лодно!", "¡Lleva una chaqueta, hace frío!", 3], [384, "дать", "dar", "Да́йте, пожа́луйста, меню́.", "Deme el menú, por favor.", "Я дам тебе́ кни́гу.", "Te daré el libro.", 3], [385, "купи́ть", "comprar", "Что тебе́ купи́ть?", "¿Qué te compro?", "Я купи́л хлеб.", "Compré pan.", 3], [386, "плати́ть", "pagar", "Сего́дня я плачу́!", "¡Hoy pago yo!", "Где мо́жно плати́ть?", "¿Dónde se puede pagar?", 3], [387, "сто́ить", "costar", "Ско́лько э́то сто́ит?", "¿Cuánto cuesta esto?", "Э́то сто́ит сто рубле́й.", "Esto cuesta cien rublos.", 3], [388, "ждать", "esperar", "Я жду тебя́!", "¡Te estoy esperando!", "Подожди́ мину́тку, я сейча́с!", "¡Espera un minuto, ya voy!", 3], [389, "помо́чь", "ayudar", "Помоги́те, пожа́луйста, с су́мкой!", "¡Ayúdeme con el bolso, por favor!", "Мо́жно вам помо́чь?", "¿Puedo ayudarle?", 3], [390, "звони́ть", "llamar (por teléfono)", "Я тебе́ позвоню́.", "Te llamaré.", "Кто тебе́ звони́т?", "¿Quién te llama?", 3], [391, "спроси́ть", "preguntar", "Мо́жно вас спроси́ть?", "¿Puedo preguntarle algo?", "Спроси́ у ма́мы.", "Pregúntale a mamá.", 3], [392, "отве́тить", "responder / contestar", "Отве́ть на вопро́с.", "Responde la pregunta.", "Он не отвеча́ет.", "Él no contesta.", 3], [393, "иска́ть", "buscar", "Что ты и́щешь?", "¿Qué buscas?", "Я ищу́ ключи́.", "Estoy buscando las llaves.", 3], [394, "найти́", "encontrar", "Я нашёл ключи́!", "¡Encontré las llaves!", "Где найти́ такси́?", "¿Dónde encontrar un taxi?", 3], [395, "потеря́ть", "perder", "Я потеря́л телефо́н!", "¡Perdí el teléfono!", "Не потеря́й биле́т!", "¡No pierdas el boleto!", 3], [396, "откры́ть", "abrir", "Откро́й окно́, пожа́луйста.", "Abre la ventana, por favor.", "Магази́н ещё откры́т?", "¿La tienda sigue abierta?", 3], [397, "закры́ть", "cerrar", "Закро́й дверь, пожа́луйста!", "¡Cierra la puerta, por favor!", "Во ско́лько закрыва́ется музе́й?", "¿A qué hora cierra el museo?", 3], [398, "начина́ть", "empezar / comenzar", "Когда́ начина́ется фильм?", "¿Cuándo empieza la película?", "Ну что, начнём уро́к?", "Bueno, ¿empezamos la clase?", 3], [399, "зако́нчить", "terminar / acabar", "Я зако́нчил рабо́ту.", "Terminé el trabajo.", "Когда́ ты зако́нчишь?", "¿Cuándo terminarás?", 3], [400, "прийти́", "venir / llegar", "Когда́ ты придёшь?", "¿Cuándo vendrás?", "Он уже́ пришёл.", "Él ya llegó.", 3], [401, "уйти́", "irse / marcharse", "Не уходи́, пожа́луйста!", "¡No te vayas, por favor!", "Он уже́ ушёл.", "Él ya se fue.", 3], [402, "верну́ться", "regresar / volver", "Я верну́сь в пять.", "Volveré a las cinco.", "Когда́ ты вернёшься?", "¿Cuándo regresarás?", 3], [403, "игра́ть", "jugar / tocar", "Де́ти игра́ют в па́рке.", "Los niños juegan en el parque.", "Ты игра́ешь на гита́ре?", "¿Tocas la guitarra?", 3], [404, "гото́вить", "cocinar / preparar", "Что ты гото́вишь?", "¿Qué estás cocinando?", "Я пригото́влю у́жин.", "Prepararé la cena.", 3], [405, "отдыха́ть", "descansar", "Не меша́й, я отдыха́ю.", "No molestes, estoy descansando.", "Где вы отдыха́ли?", "¿Dónde vacacionaron?", 3], [406, "гуля́ть", "pasear / caminar", "Пойдём гуля́ть в парк!", "¡Vamos a pasear al parque!", "Я гуля́ю с соба́кой.", "Estoy paseando con el perro.", 3], [407, "встре́титься", "encontrarse / quedar", "Дава́й встре́тимся за́втра.", "Quedemos mañana.", "Где мы встреча́емся?", "¿Dónde nos encontramos?", 3], [408, "по́мнить", "recordar", "Я тебя́ по́мню!", "¡Te recuerdo!", "Ты по́мнишь моё и́мя?", "¿Recuerdas mi nombre?", 3], [409, "забы́ть", "olvidar", "Я забы́л ключи́!", "¡Olvidé las llaves!", "Не забу́дь позвони́ть!", "¡No olvides llamar!", 3], [410, "показа́ть", "mostrar / enseñar", "Покажи́ мне, как э́то де́лать.", "Muéstrame cómo se hace esto.", "Я покажу́ тебе́ го́род.", "Te mostraré la ciudad.", 3], [411, "объясни́ть", "explicar", "Объясни́те, пожа́луйста, ещё раз.", "Explique, por favor, una vez más.", "Я не могу́ объясни́ть.", "No puedo explicarlo.", 3], [412, "повтори́ть", "repetir", "Повтори́те, пожа́луйста, ме́дленно.", "Repita, por favor, despacio.", "Я повторя́ю слова́ ка́ждый день.", "Repaso palabras todos los días.", 3], [413, "попро́бовать", "probar / intentar", "Попро́буй мой борщ!", "¡Prueba mi borsch!", "Хорошо́, я попро́бую.", "Está bien, lo probaré.", 3], [414, "боя́ться", "tener miedo / temer", "Не бо́йся, соба́ка до́брая!", "¡No temas, el perro es bueno!", "Я бою́сь соба́к.", "Les tengo miedo a los perros.", 3], [415, "волнова́ться", "preocuparse", "Не волну́йся, всё бу́дет хорошо́!", "¡No te preocupes, todo saldrá bien!", "Я о́чень волну́юсь.", "Estoy muy nervioso.", 3], [416, "смея́ться", "reírse", "Почему́ ты смеёшься?", "¿Por qué te ríes?", "Мы смея́лись весь ве́чер.", "Nos reímos toda la noche.", 3], [417, "петь", "cantar", "Ты поёшь в карао́ке?", "¿Cantas en karaoke?", "Она́ краси́во поёт.", "Ella canta hermoso.", 3], [418, "танцева́ть", "bailar", "Пойдём танцева́ть сего́дня!", "¡Vamos a bailar hoy!", "Я не уме́ю танцева́ть.", "No sé bailar.", 3], [419, "ве́рить", "creer", "Я тебе́ ве́рю.", "Te creo.", "Не ве́рю, э́то шу́тка!", "¡No te creo, es broma!", 3], [420, "опа́здывать", "llegar tarde / retrasarse", "Извини́, я опа́здываю!", "¡Perdón, llego tarde!", "Не опа́здывай за́втра!", "¡No llegues tarde mañana!", 3], [421, "успе́ть", "llegar a tiempo", "Мы успе́ем на по́езд?", "¿Llegaremos a tiempo al tren?", "Я не успе́л на по́езд.", "No alcancé el tren.", 3], [422, "торопи́ться", "apresurarse / tener prisa", "Извини́, я тороплю́сь!", "¡Perdón, tengo prisa!", "Не торопи́сь, у нас есть вре́мя.", "No te apresures, tenemos tiempo.", 3], [423, "путеше́ствовать", "viajar", "Я люблю́ путеше́ствовать.", "Me encanta viajar.", "Мы путеше́ствуем по Росси́и.", "Viajamos por Rusia.", 3], [424, "уме́ть", "saber hacer / poder", "Ты уме́ешь пла́вать?", "¿Sabes nadar?", "Я не уме́ю гото́вить.", "No sé cocinar.", 3], [425, "звать", "llamarse / llamar", "Как тебя́ зову́т?", "¿Cómo te llamas?", "Меня́ зову́т Поли́на.", "Me llamo Polina.", 3], [426, "сади́ться", "sentarse", "Сади́тесь, пожа́луйста, за стол.", "Siéntese, por favor, a la mesa.", "Ся́дем у окна́?", "¿Nos sentamos junto a la ventana?", 3], [427, "ложи́ться", "acostarse", "Я ложу́сь спать.", "Me voy a acostar.", "Во ско́лько ты ложи́шься?", "¿A qué hora te acuestas?", 3], [428, "просну́ться", "despertarse", "Я то́лько просну́лся.", "Me acabo de despertar.", "Просыпа́йся, уже́ де́сять!", "¡Despiértate, ya son las diez!", 3], [429, "одева́ться", "vestirse", "Я одева́юсь, подожди́!", "¡Me estoy vistiendo, espera!", "Оде́нься потепле́е, там хо́лодно!", "¡Abrígate más, hace frío afuera!", 3], [430, "убира́ть", "limpiar / recoger", "Я убира́ю кварти́ру.", "Estoy limpiando el apartamento.", "Убери́ в ко́мнате!", "¡Ordena tu habitación!", 3], [431, "носи́ть", "llevar puesto / cargar", "Я ношу́ очки́.", "Uso gafas.", "Она́ всегда́ но́сит пла́тья.", "Ella siempre usa vestidos.", 3], [432, "принести́", "traer", "Принеси́ мне воды́.", "Tráeme agua.", "Что тебе́ принести́?", "¿Qué te traigo?", 3], [433, "получи́ть", "recibir", "Я получи́л твоё письмо́.", "Recibí tu carta.", "Ты получи́л посы́лку?", "¿Recibiste el paquete?", 3], [434, "отпра́вить", "enviar / mandar", "Я отпра́вил тебе́ фо́то.", "Te envié una foto.", "Отпра́вь мне а́дрес.", "Envíame la dirección.", 3], [435, "пригласи́ть", "invitar", "Я приглаша́ю тебя́ в кино́.", "Te invito al cine.", "Спаси́бо, что пригласи́л!", "¡Gracias por invitarme!", 3], [436, "реши́ть", "decidir / resolver", "Я реши́л оста́ться.", "Decidí quedarme.", "Реши́ сам, что лу́чше.", "Decide tú mismo qué es mejor.", 3], [437, "вы́брать", "elegir / escoger", "Вы уже́ вы́брали?", "¿Ya eligieron?", "Я не могу́ вы́брать.", "No puedo elegir.", 3], [438, "оста́ться", "quedarse", "Я оста́нусь до́ма.", "Me quedaré en casa.", "Оста́нься ещё немно́го!", "¡Quédate un poco más!", 3], [439, "мыть", "lavar", "Я мо́ю посу́ду.", "Estoy lavando los platos.", "Помо́й ру́ки пе́ред едо́й!", "¡Lávate las manos antes de comer!", 3], [440, "хоро́ший", "bueno", "Хоро́шего вам дня!", "¡Que tenga un buen día!", "Он хоро́ший друг.", "Él es un buen amigo.", 2], [441, "плохо́й", "malo", "У меня́ плохо́й день.", "Tengo un mal día.", "Э́то не плоха́я иде́я.", "No es mala idea.", 2], [442, "большо́й", "grande", "У них большо́й дом.", "Tienen una casa grande.", "Большо́е вам спаси́бо!", "¡Muchas gracias!", 2], [443, "ма́ленький", "pequeño / chico", "У меня́ ма́ленькая кварти́ра.", "Tengo un apartamento pequeño.", "Когда́ я был ма́леньким...", "Cuando yo era pequeño...", 2], [444, "но́вый", "nuevo", "Э́то но́вый телефо́н?", "¿Es un teléfono nuevo?", "С Но́вым го́дом!", "¡Feliz Año Nuevo!", 2], [445, "ста́рый", "viejo", "Э́то мой ста́рый друг.", "Este es un viejo amigo mío.", "Мы живём в ста́ром до́ме.", "Vivimos en una casa vieja.", 2], [446, "молодо́й", "joven", "Он ещё молодо́й.", "Él todavía es joven.", "Кака́я молода́я ма́ма!", "¡Qué mamá tan joven!", 2], [447, "краси́вый", "hermoso / bonito", "Кака́я краси́вая у́лица!", "¡Qué calle tan hermosa!", "Ты сего́дня о́чень краси́вая.", "Hoy estás muy hermosa.", 2], [448, "вку́сный", "rico / delicioso", "Како́й вку́сный суп!", "¡Qué sopa tan deliciosa!", "Спаси́бо, бы́ло о́чень вку́сно!", "¡Gracias, estuvo riquísimo!", 2], [449, "бы́стрый", "rápido", "Э́то са́мый бы́стрый по́езд.", "Este es el tren más rápido.", "Он о́чень бы́стро говори́т.", "Él habla muy rápido.", 2], [450, "ме́дленный", "lento", "Како́й ме́дленный интерне́т!", "¡Qué internet tan lento!", "Говори́те ме́дленнее, пожа́луйста.", "Hable más despacio, por favor.", 2], [451, "лёгкий", "fácil / ligero", "Э́то лёгкий вопро́с.", "Es una pregunta fácil.", "Су́мка совсе́м лёгкая.", "El bolso es muy ligero.", 2], [452, "тру́дный", "difícil", "Ру́сский — тру́дный язы́к?", "¿El ruso es un idioma difícil?", "У меня́ был тру́дный день.", "Tuve un día difícil.", 2], [453, "интере́сный", "interesante", "Э́то интере́сная кни́га.", "Es un libro interesante.", "Како́й интере́сный челове́к!", "¡Qué persona tan interesante!", 2], [454, "горя́чий", "caliente", "Осторо́жно, чай горя́чий!", "¡Cuidado, el té está caliente!", "Хочу́ горя́чего ча́я.", "Quiero té caliente.", 2], [455, "холо́дный", "frío (objeto/bebida)", "У вас пи́во холо́дное?", "¿Su cerveza está fría?", "Да́йте холо́дной воды́.", "Deme agua fría.", 2], [456, "тёплый", "cálido / abrigado", "Сего́дня тёплый день.", "Hoy es un día cálido.", "Возьми́ тёплую ку́ртку.", "Lleva una chaqueta abrigada.", 2], [457, "чи́стый", "limpio", "Тут о́чень чи́сто.", "Aquí está muy limpio.", "Дай мне чи́стую таре́лку.", "Dame un plato limpio.", 2], [458, "пусто́й", "vacío", "Наш холоди́льник пусто́й.", "Nuestro refrigerador está vacío.", "Но́чью у́лицы пусты́е.", "De noche las calles están vacías.", 2], [459, "свобо́дный", "libre / disponible", "Э́то ме́сто свобо́дно?", "¿Está libre este asiento?", "У тебя́ есть свобо́дное вре́мя?", "¿Tienes tiempo libre?", 2], [460, "ва́жный", "importante", "Э́то о́чень ва́жно.", "Esto es muy importante.", "У меня́ ва́жная встре́ча.", "Tengo una reunión importante.", 2], [461, "люби́мый", "favorito / amado", "Э́то моя́ люби́мая пе́сня.", "Esta es mi canción favorita.", "Како́й твой люби́мый фильм?", "¿Cuál es tu película favorita?", 2], [462, "ру́сский", "ruso", "Я учу́ ру́сский язы́к.", "Estoy aprendiendo ruso.", "Я люблю́ ру́сскую ку́хню.", "Me encanta la cocina rusa.", 2], [463, "англи́йский", "inglés", "Вы говори́те по-англи́йски?", "¿Habla usted inglés?", "Есть меню́ на англи́йском?", "¿Tienen menú en inglés?", 2], [464, "высо́кий", "alto", "Он о́чень высо́кий.", "Él es muy alto.", "Кака́я высо́кая гора́!", "¡Qué montaña tan alta!", 2], [465, "дли́нный", "largo", "Како́й дли́нный день!", "¡Qué día tan largo!", "У неё дли́нные во́лосы.", "Ella tiene el pelo largo.", 2], [466, "коро́ткий", "corto", "Э́то коро́ткий фильм.", "Es una película corta.", "У меня́ коро́ткий вопро́с.", "Tengo una pregunta corta.", 2], [467, "тяжёлый", "pesado / duro", "Чемода́н о́чень тяжёлый.", "La maleta es muy pesada.", "У меня́ была́ тяжёлая неде́ля.", "Tuve una semana pesada.", 2], [468, "до́брый", "amable / bueno", "До́брое у́тро, ма́ма!", "¡Buenos días, mamá!", "Она́ о́чень до́брая.", "Ella es muy amable.", 2], [469, "у́мный", "inteligente / listo", "Ты тако́й у́мный!", "¡Eres tan inteligente!", "Кака́я у́мная соба́ка!", "¡Qué perro tan inteligente!", 2], [470, "весёлый", "alegre / divertido", "Он о́чень весёлый.", "Él es muy divertido.", "Бы́ло о́чень ве́село!", "¡Estuvo muy divertido!", 2], [471, "после́дний", "último", "Э́то после́дний авто́бус?", "¿Este es el último autobús?", "В после́дний раз!", "¡Por última vez!", 2], [472, "пе́рвый", "primero", "Э́то мой пе́рвый раз.", "Es mi primera vez.", "Мы живём на пе́рвом этаже́.", "Vivimos en el primer piso.", 2], [473, "сле́дующий", "siguiente / próximo", "Вы сле́дующий в о́череди?", "¿Es usted el siguiente en la fila?", "Уви́димся на сле́дующей неде́ле.", "Nos vemos la próxima semana.", 2], [474, "ка́ждый", "cada / todos", "Я бе́гаю ка́ждый день.", "Corro todos los días.", "Ка́ждое у́тро я пью ко́фе.", "Cada mañana tomo café.", 2], [475, "друго́й", "otro", "Да́йте друго́й разме́р.", "Deme otra talla.", "Э́то друга́я исто́рия.", "Esa es otra historia.", 2], [476, "бе́лый", "blanco", "Мне бе́лое вино́.", "Para mí, vino blanco.", "Она́ в бе́лом пла́тье.", "Ella lleva un vestido blanco.", 2], [477, "чёрный", "negro", "Мне чёрный ко́фе.", "Para mí, café negro.", "Где моя́ чёрная ку́ртка?", "¿Dónde está mi chaqueta negra?", 2], [478, "кра́сный", "rojo", "Мне кра́сное вино́.", "Para mí, vino tinto.", "Она́ в кра́сном пла́тье.", "Ella lleva un vestido rojo.", 2], [479, "здесь", "aquí", "Ма́ма, я здесь!", "¡Mamá, estoy aquí!", "Мо́жно здесь сесть?", "¿Se puede sentar aquí?", 14], [480, "там", "allí / allá", "Кто там стучи́т?", "¿Quién toca allá?", "Я там никогда́ не был.", "Nunca he estado allí.", 14], [481, "далеко́", "lejos", "Э́то далеко́ отсю́да?", "¿Está lejos de aquí?", "Я живу́ далеко́ от це́нтра.", "Vivo lejos del centro.", 14], [482, "бли́зко", "cerca", "Э́то бли́зко, мо́жно пешко́м.", "Está cerca, se puede ir a pie.", "Метро́ совсе́м бли́зко.", "El metro está muy cerca.", 14], [483, "ря́дом", "al lado / cerca de", "Сади́сь ря́дом со мной!", "¡Siéntate a mi lado!", "Апте́ка ря́дом с до́мом.", "La farmacia está al lado de la casa.", 14], [484, "вме́сте", "juntos", "Пойдём туда́ вме́сте!", "¡Vamos allá juntos!", "Мы рабо́таем вме́сте.", "Trabajamos juntos.", 14], [485, "то́же", "también", "Я то́же тебя́ люблю́!", "¡Yo también te amo!", "Я то́же так ду́маю.", "Yo también pienso así.", 14], [486, "то́лько", "solo / solamente", "Я то́лько что пришёл.", "Acabo de llegar.", "То́лько не сего́дня!", "¡Solo hoy no!", 14], [487, "почти́", "casi", "Я почти́ гото́в.", "Ya casi estoy listo.", "Мы почти́ пришли́.", "Ya casi llegamos.", 14], [488, "наве́рное", "probablemente / quizá", "Наве́рное, ты прав.", "Probablemente tengas razón.", "Он, наве́рное, уже́ спит.", "Él probablemente ya duerme.", 14], [489, "коне́чно", "por supuesto / claro", "Коне́чно, я помогу́!", "¡Por supuesto que ayudaré!", "Ну коне́чно, приходи́!", "¡Pues claro, ven!", 14], [490, "обы́чно", "normalmente / usualmente", "Я обы́чно встаю́ ра́но.", "Normalmente me levanto temprano.", "Что ты обы́чно ешь на за́втрак?", "¿Qué desayunas normalmente?", 14], [491, "сно́ва", "otra vez / de nuevo", "Ты сно́ва опозда́л!", "¡Llegaste tarde otra vez!", "Рад сно́ва тебя́ ви́деть.", "Me alegro de verte de nuevo.", 14], [492, "пря́мо", "derecho / recto", "Иди́те пря́мо до све́тофора.", "Siga recto hasta el semáforo.", "Метро́ пря́мо и напра́во.", "El metro está recto y a la derecha.", 14], [493, "нале́во", "a la izquierda", "Здесь поверни́те нале́во.", "Aquí gire a la izquierda.", "Туале́т нале́во по коридо́ру.", "El baño está a la izquierda por el pasillo.", 14], [494, "напра́во", "a la derecha", "По́сле мо́ста напра́во.", "Después del puente, a la derecha.", "Магази́н напра́во от вас.", "La tienda está a su derecha.", 14], [495, "гро́мко", "fuerte / en voz alta", "Не говори́ так гро́мко!", "¡No hables tan fuerte!", "Му́зыка игра́ет гро́мко.", "La música suena fuerte.", 14], [496, "ти́хо", "silencioso / en voz baja", "Ти́хо, ребёнок спит!", "¡Silencio, el bebé duerme!", "Здесь так ти́хо.", "Aquí hay tanta paz.", 14], [497, "пра́вильно", "correctamente / bien", "Да, всё пра́вильно!", "¡Sí, todo está correcto!", "Я пра́вильно говорю́?", "¿Lo estoy diciendo bien?", 14], [498, "дава́й", "vamos / dale", "Дава́й пойдём в кино́!", "¡Vamos al cine!", "Дава́йте начнём уро́к!", "¡Empecemos la clase!", 14], [499, "ла́дно", "vale / está bien", "Ла́дно, я согла́сен.", "Está bien, estoy de acuerdo.", "Ну ла́дно, пока́!", "Bueno, ¡adiós!", 14], [500, "по́сле", "después de", "Уви́димся по́сле рабо́ты.", "Nos vemos después del trabajo.", "По́сле обе́да я сплю.", "Después de almorzar duermo.", 14]]};
+
+const STORAGE_KEY = 'espanol500_progress_v1';
+const MISSES_KEY = 'espanol500_misses_v1';
+const PREFS_KEY = 'espanol500_prefs_v1';
+const DAILY_KEY = 'espanol500_daily_v1';
+
+let progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+let misses = JSON.parse(localStorage.getItem(MISSES_KEY) || '{}');
+let prefs = Object.assign({
+  showTranslit: true,
+  autoPlay: false,
+  speechRate: 0.88,
+  dailyGoal: 20
+}, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'));
+
+function getTodayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+let dailyStats = JSON.parse(localStorage.getItem(DAILY_KEY) || 'null');
+if (!dailyStats || dailyStats.date !== getTodayStr()) {
+  dailyStats = { date: getTodayStr(), count: 0, celebrated: false };
+  localStorage.setItem(DAILY_KEY, JSON.stringify(dailyStats));
+}
+
+function recordDailyPractice() {
+  const today = getTodayStr();
+  if (dailyStats.date !== today) {
+    dailyStats = { date: today, count: 0, celebrated: false };
+  }
+  dailyStats.count++;
+  if (!dailyStats.celebrated && dailyStats.count >= prefs.dailyGoal) {
+    dailyStats.celebrated = true;
+    setTimeout(() => showToast(`🎉 Цель дня выполнена (${dailyStats.count}/${prefs.dailyGoal})! 💖`), 400);
+  }
+  localStorage.setItem(DAILY_KEY, JSON.stringify(dailyStats));
+}
+
+const GRAMMAR_NOTES = {
+  1: "«yo» (я). В испанском личное местоимение часто опускают, так как лицо видно по окончанию глагола (soy = я есть).",
+  2: "«tú» (ты) пишется с ударением, чтобы отличать от притяжательного «tu» (твой).",
+  3: "«usted» (вы, вежливо в ед. ч.) и «ustedes» (вы во мн. ч. — используется в Латинской Америке для любого множественного «вы»).",
+  4: "«él» (он) пишется с графическим ударением, в отличие от артикля «el».",
+  6: "«nosotros» — мы (мужчины или смешанная группа), «nosotras» — мы (только девушки).",
+  7: "«ellos» — они (мужчины или смешанная группа), «ellas» — они (только девушки).",
+  10: "«sí» (да) всегда пишется с ударением, чтобы не путать с «si» (если).",
+  11: "В испанском глагол «haber» в форме «hay» означает «есть / имеется», а «no hay» — «нет / не имеется».",
+  14: "«por favor» — пожалуйста (просьба); «de nada» — не за что / пожалуйста (в ответ на спасибо).",
+  18: "«disculpe / perdón» — извините. В вопросах ставится перевёрнутый знак «¿» в начале фразы.",
+  19: "«bien» — хорошо (наречие); для прилагательного «хороший» используется «bueno / buen».",
+  21: "«¿se puede?» — можно?; «¿puedo...?» — могу ли я...?",
+  22: "«necesito...» — мне нужно...; «tengo que...» — я должен / мне надо...",
+  26: "«¿qué...?» ставится перед существительным (¿qué música?), а «¿cuál...?» — при выборе из вариантов.",
+  27: "«mi» (мой/моя) — перед существительным (mi casa); «mío / mía» — после существительного или самостоятельно.",
+  33: "В испанском отрицание перед глаголом обязательно, даже если есть «nada» (ничего): «No entiendo nada».",
+  34: "«Nadie lo sabe» или «No lo sabe nadie» — если «nadie» стоит после глагола, перед глаголом нужно «no».",
+  39: "Вопросительные слова (qué, quién, dónde, cuándo, cómo, por qué) всегда пишутся с ударением.",
+  41: "«¿dónde?» — где? (местоположение); «¿adónde?» — куда? (направление движения).",
+  45: "«¿por qué?» (раздельно, с ударением) — почему?; «porque» (слитно, без ударения) — потому что.",
+  50: "«uno» превращается в «un» перед существительным мужского рода (un hermano), а в женском роде — «una».",
+  60: "Во множественном числе «vez» меняется на «veces» (dos veces — два раза).",
+  74: "«esposo / marido» — муж; в множественном числе «los esposos» может означать «супруги».",
+  91: "«en casa» (без артикля) означает «дома» (estar en casa = быть дома).",
+  100: "«en la mesa» — на столе; «debajo de la mesa» — под столом.",
+  132: "В испанском «agua» — женского рода, но в ед. ч. с определённым артиклем говорят «el agua» (для благозвучия), а с прилагательным — «agua fría».",
+  167: "«la cuenta» — счёт в ресторане; «¿nos trae la cuenta?» — принесёте нам счёт?",
+  194: "«ir en metro / en autobús / en coche» — ехать на метро / автобусе / машине (используется предлог «en»).",
+  217: "Время в испанском: «Es la una» (1:00, ед. ч.), но «Son las dos / las tres» (2:00 / 3:00, мн. ч.).",
+  222: "«mañana» без артикля — «завтра», а «la mañana» — «утро» (por la mañana = утром).",
+  259: "О погоде и ощущениях говорят с глаголом «hacer / tener»: «hace calor» (жарко на улице), «tengo calor» (мне жарко).",
+  260: "«hace frío» — холодно (о погоде); «tengo frío» — мне холодно; «frío / fría» — холодный (о напитке).",
+  288: "«me duele la cabeza» — у меня болит голова (дословно: мне болит голова; если болят зубы — «me duelen»).",
+  347: "В испанском два глагола «быть»: «ser» (постоянные качества, происхождение, профессия) и «estar» (состояние, настроение, местоположение).",
+  350: "«ir» — идти/ехать куда-то; «venir» — приходить сюда (к говорящему).",
+  358: "«saber» — знать факт или уметь что-то; «conocer» — быть знакомым с человеком или местом.",
+  365: "Глагол «gustar» (нравиться) согласуется с тем, что нравится: «me gusta esta ciudad» (ед. ч.), «me gustan las frutas» (мн. ч.).",
+  440: "«bueno» сокращается до «buen» перед существительным мужского рода в ед. ч. (un buen amigo)."
+};
+
+const ES_CATS_RU = [
+  "Тело и здоровье",
+  "Город, поездки и транспорт",
+  "Прилагательные и описания",
+  "Повседневные глаголы",
+  "Чувства и состояния",
+  "Еда и напитки",
+  "Дом и быт",
+  "Природа, погода и животные",
+  "Числа",
+  "Люди и семья",
+  "Вопросительные слова",
+  "Покупки и деньги",
+  "Самое важное",
+  "Время и календарь",
+  "Полезные короткие слова",
+  "Работа, учёба и общение"
+];
+
+let state = {
+  appMode: 'FLASHCARD',
+  category: 'ALL',
+  direction: 'RU_ES',
+  filter: 'ALL',
+  searchQuery: '',
+  deck: [],
+  index: 0,
+  step: 'FRONT',
+  quizOptions: [],
+  quizAnswered: false,
+  quizSelectedId: null,
+  quizHits: 0,
+  quizMisses: 0,
+  dictationChecked: false
+};
+
+const categorySelect = document.getElementById('categorySelect');
+const directionSelect = document.getElementById('directionSelect');
+const searchInput = document.getElementById('searchInput');
+const searchClearBtn = document.getElementById('searchClearBtn');
+const typeBtns = document.querySelectorAll('.type-btn');
+const modeTabs = document.querySelectorAll('.mode-tab');
+const dailyCountEl = document.getElementById('dailyCount');
+const dailyGoalLabel = document.getElementById('dailyGoalLabel');
+const reviewCountEl = document.getElementById('reviewCount');
+const masteredCountEl = document.getElementById('masteredCount');
+const subtitleText = document.getElementById('subtitleText');
+const cardCounter = document.getElementById('cardCounter');
+const progressFill = document.getElementById('progressFill');
+const cardIdLabel = document.getElementById('cardIdLabel');
+const quizScoreBar = document.getElementById('quizScoreBar');
+const quizHitsEl = document.getElementById('quizHits');
+const quizMissesEl = document.getElementById('quizMisses');
+
+const flashcard = document.getElementById('flashcard');
+const emptyState = document.getElementById('emptyState');
+const cardCategory = document.getElementById('cardCategory');
+const cardStatusBadge = document.getElementById('cardStatusBadge');
+const cardMissesBadge = document.getElementById('cardMissesBadge');
+const promptLabel = document.getElementById('promptLabel');
+const frontText = document.getElementById('frontText');
+const frontTranslit = document.getElementById('frontTranslit');
+const backText = document.getElementById('backText');
+const backTranslit = document.getElementById('backTranslit');
+const speakWordBtn = document.getElementById('speakWordBtn');
+const speakAllBtn = document.getElementById('speakAllBtn');
+const speakAll2Btn = document.getElementById('speakAll2Btn');
+const quizOptionsBox = document.getElementById('quizOptionsBox');
+const dictationBox = document.getElementById('dictationBox');
+const dictationInput = document.getElementById('dictationInput');
+const dictationFeedback = document.getElementById('dictationFeedback');
+const checkDictationBtn = document.getElementById('checkDictationBtn');
+const examplesBox = document.getElementById('examplesBox');
+const grammarTipBox = document.getElementById('grammarTipBox');
+const ex1Es = document.getElementById('ex1Es');
+const ex1Translit = document.getElementById('ex1Translit');
+const ex1Ru = document.getElementById('ex1Ru');
+const ex2Es = document.getElementById('ex2Es');
+const ex2Translit = document.getElementById('ex2Translit');
+const ex2Ru = document.getElementById('ex2Ru');
+
+const showAnswerBtn = document.getElementById('showAnswerBtn');
+const reviewPhaseRow = document.getElementById('reviewPhaseRow');
+const gradePhaseRow = document.getElementById('gradePhaseRow');
+
+const voiceStatusBadge = document.getElementById('voiceStatusBadge');
+const modalVoiceDetail = document.getElementById('modalVoiceDetail');
+const translitToggleBtn = document.getElementById('translitToggleBtn');
+const autoPlayToggleBtn = document.getElementById('autoPlayToggleBtn');
+const modalTranslitSwitch = document.getElementById('modalTranslitSwitch');
+const modalAutoPlaySwitch = document.getElementById('modalAutoPlaySwitch');
+const dailyGoalSelect = document.getElementById('dailyGoalSelect');
+const modalDailySummary = document.getElementById('modalDailySummary');
+const speedBtns = document.querySelectorAll('#speedGroup .chip-btn');
+
+ES_CATS_RU.forEach((catRu, idx) => {
+  const count = DATA.words.filter(w => w[7] === idx).length;
+  const opt = document.createElement('option');
+  opt.value = String(idx);
+  opt.textContent = `${catRu} (${count})`;
+  categorySelect.appendChild(opt);
+});
+
+function cleanRuStress(text) {
+  return text.replace(/\u0301/g, '');
+}
+
+function transcribeEsToCyrillic(text) {
+  let s = text.toLowerCase();
+  s = s.replace(/[¿¡]/g, '');
+  s = s.replace(/\by\b/g, 'и');
+  s = s.replace(/\bhey\b/g, 'эй');
+
+  s = s
+    .replace(/ch/g, 'ч')
+    .replace(/ll/g, 'й')
+    .replace(/rr/g, 'рр')
+    .replace(/qu([eé])/g, 'к$1')
+    .replace(/qu([ií])/g, 'к$1')
+    .replace(/gu([eé])/g, 'г$1')
+    .replace(/gu([ií])/g, 'г$1')
+    .replace(/gü([eé])/g, 'гу$1')
+    .replace(/gü([ií])/g, 'гу$1')
+    .replace(/c([eéií])/g, 'с$1')
+    .replace(/z/g, 'с')
+    .replace(/g([eéií])/g, 'х$1')
+    .replace(/j/g, 'х')
+    .replace(/ñ/g, 'нь')
+    .replace(/h/g, '')
+    .replace(/v/g, 'б');
+
+  const map = {
+    'a': 'а', 'á': 'а́',
+    'b': 'б',
+    'c': 'к',
+    'd': 'д',
+    'e': 'э', 'é': 'э́',
+    'f': 'ф',
+    'g': 'г',
+    'i': 'и', 'í': 'и́',
+    'k': 'к',
+    'l': 'ль',
+    'm': 'м',
+    'n': 'н',
+    'o': 'о', 'ó': 'о́',
+    'p': 'п',
+    'r': 'р',
+    's': 'с',
+    't': 'т',
+    'u': 'у', 'ú': 'у́', 'ü': 'у',
+    'w': 'у',
+    'x': 'кс',
+    'y': 'й'
+  };
+
+  let out = '';
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === 'l' && s[i + 1] && 'aáoóuú'.includes(s[i + 1])) {
+      out += 'л';
+      continue;
+    }
+    if ((ch === 'e' || ch === 'é') && i > 0 && /[бвгдзклмнпрстфхч]/.test(out[out.length - 1])) {
+      out += ch === 'é' ? 'е́' : 'е';
+      continue;
+    }
+    out += (map[ch] !== undefined) ? map[ch] : ch;
+  }
+
+  out = out.replace(/нь([аоуэие])/g, (m, v) => {
+    const iot = {'а':'я','о':'ё','у':'ю','э':'е','и':'и','е':'е'};
+    return 'н' + (iot[v] || v);
+  });
+  return out;
+}
+
+function savePrefs() {
+  localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+}
+
+function syncPrefControls() {
+  translitToggleBtn.classList.toggle('active', prefs.showTranslit);
+  autoPlayToggleBtn.classList.toggle('active', prefs.autoPlay);
+
+  modalTranslitSwitch.classList.toggle('on', prefs.showTranslit);
+  modalAutoPlaySwitch.classList.toggle('on', prefs.autoPlay);
+  dailyGoalSelect.value = String(prefs.dailyGoal);
+
+  speedBtns.forEach(btn => {
+    btn.classList.toggle('active', Math.abs(parseFloat(btn.dataset.rate) - prefs.speechRate) < 0.03);
+  });
+}
+
+window._activeUtterances = [];
+let cachedEsVoice = null;
+let fallbackVoice = null;
+
+function resolveSpanishVoice() {
+  if (!('speechSynthesis' in window)) {
+    voiceStatusBadge.textContent = '⚠️ Нет веб-озвучки';
+    voiceStatusBadge.className = 'voice-badge warn';
+    modalVoiceDetail.textContent = 'Браузер не поддерживает синтез речи.';
+    return null;
+  }
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices || !voices.length) {
+    voiceStatusBadge.textContent = '🔊 Голос ES: нажми для старта';
+    voiceStatusBadge.className = 'voice-badge';
+    modalVoiceDetail.textContent = 'Нажми «Тест», чтобы активировать голос iOS.';
+    return cachedEsVoice;
+  }
+
+  cachedEsVoice =
+    voices.find(v => v.lang && v.lang.toLowerCase() === 'es-es') ||
+    voices.find(v => v.lang && v.lang.toLowerCase() === 'es-mx') ||
+    voices.find(v => v.lang && v.lang.toLowerCase().startsWith('es')) ||
+    cachedEsVoice;
+
+  fallbackVoice = voices.find(v => v.default) || voices[0] || null;
+
+  if (cachedEsVoice) {
+    voiceStatusBadge.textContent = `✓ ${cachedEsVoice.name}`;
+    voiceStatusBadge.className = 'voice-badge ok';
+    modalVoiceDetail.textContent = `Испанский голос: ${cachedEsVoice.name} (${cachedEsVoice.lang})`;
+  } else {
+    voiceStatusBadge.textContent = '⚠️ Резервный голос ES';
+    voiceStatusBadge.className = 'voice-badge warn';
+    modalVoiceDetail.textContent = 'Испанский голос не найден. Включи его в Настройках iOS → Универсальный доступ → Устный контент → Голоса → Испанский.';
+  }
+  return cachedEsVoice;
+}
+
+if ('speechSynthesis' in window) {
+  resolveSpanishVoice();
+  if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+    window.speechSynthesis.onvoiceschanged = resolveSpanishVoice;
+  }
+}
+
+function cleanSpanishForTTS(text) {
+  return text.replace(/\s*\/\s*/g, ', ');
+}
+
+function speakSpanish(texts, customRate = null) {
+  if (!('speechSynthesis' in window)) {
+    showToast('⚠️ Озвучка не поддерживается');
+    return;
+  }
+  const synth = window.speechSynthesis;
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  if (synth.paused) {
+    synth.resume();
+  }
+  if (!isIOS || synth.speaking || synth.pending) {
+    synth.cancel();
+  }
+
+  const list = Array.isArray(texts) ? texts : [texts];
+  const esVoice = resolveSpanishVoice();
+  const baseRate = customRate !== null ? customRate : prefs.speechRate;
+  window._activeUtterances = [];
+
+  list.forEach((t, i) => {
+    const utter = new SpeechSynthesisUtterance(cleanSpanishForTTS(t));
+    if (esVoice) {
+      utter.voice = esVoice;
+      utter.lang = esVoice.lang || 'es-ES';
+    } else {
+      utter.lang = 'es-ES';
+    }
+    utter.rate = i === 0 ? Math.max(0.65, baseRate - 0.03) : baseRate;
+
+    utter.onend = () => {
+      window._activeUtterances = window._activeUtterances.filter(u => u !== utter);
+    };
+    utter.onerror = () => {
+      window._activeUtterances = window._activeUtterances.filter(u => u !== utter);
+      if (!esVoice && fallbackVoice) {
+        const fb = new SpeechSynthesisUtterance(cleanSpanishForTTS(t));
+        fb.voice = fallbackVoice;
+        fb.rate = baseRate;
+        window._activeUtterances.push(fb);
+        synth.speak(fb);
+      }
+    };
+    window._activeUtterances.push(utter);
+    synth.speak(utter);
+  });
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 1600);
+}
+
+function updateStats() {
+  let mastered = 0;
+  let review = 0;
+  Object.values(progress).forEach(v => {
+    if (v === 'mastered') mastered++;
+    if (v === 'review') review++;
+  });
+  masteredCountEl.textContent = mastered;
+  reviewCountEl.textContent = review;
+  quizHitsEl.textContent = state.quizHits;
+  quizMissesEl.textContent = state.quizMisses;
+
+  const today = getTodayStr();
+  const todayCount = (dailyStats && dailyStats.date === today) ? dailyStats.count : 0;
+  dailyCountEl.textContent = todayCount;
+  dailyGoalLabel.textContent = prefs.dailyGoal;
+  modalDailySummary.textContent = `Сегодня: ${todayCount} из ${prefs.dailyGoal} карточек`;
+}
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function weightedShuffleByMisses(arr) {
+  return arr
+    .map(item => {
+      const m = misses[item[0]] || 0;
+      const weight = 1 + Math.min(m, 6) * 0.75;
+      return { item, score: Math.random() / weight };
+    })
+    .sort((a, b) => a.score - b.score)
+    .map(entry => entry.item);
+}
+
+function generateQuizOptions(targetWord) {
+  const sameCat = DATA.words.filter(w => w[0] !== targetWord[0] && w[7] === targetWord[7]);
+  const others = DATA.words.filter(w => w[0] !== targetWord[0] && w[7] !== targetWord[7]);
+  const pool = [...shuffleArray(sameCat), ...shuffleArray(others)];
+
+  const chosen = [targetWord];
+  const seenLabels = new Set([state.direction === 'RU_ES' ? targetWord[2] : cleanRuStress(targetWord[1])]);
+
+  for (const candidate of pool) {
+    if (chosen.length >= 4) break;
+    const label = state.direction === 'RU_ES' ? candidate[2] : cleanRuStress(candidate[1]);
+    if (!seenLabels.has(label)) {
+      seenLabels.add(label);
+      chosen.push(candidate);
+    }
+  }
+  return shuffleArray(chosen);
+}
+
+function prepareCardState(triggerAutoPlay = false) {
+  state.step = 'FRONT';
+  state.quizAnswered = false;
+  state.quizSelectedId = null;
+  state.dictationChecked = false;
+  dictationInput.value = '';
+  dictationInput.className = 'dictation-input';
+  dictationInput.disabled = false;
+  dictationFeedback.classList.add('hidden');
+
+  if (state.appMode === 'QUIZ' && state.deck.length > 0) {
+    state.quizOptions = generateQuizOptions(state.deck[state.index]);
+  }
+
+  if (triggerAutoPlay && prefs.autoPlay && state.deck.length > 0) {
+    const w = state.deck[state.index];
+    if (state.appMode === 'DICTATION' || state.direction === 'ES_RU') {
+      speakSpanish(w[2]);
+    }
+  }
+}
+
+function rebuildDeck(keepCurrentId = null) {
+  const q = state.searchQuery.trim().toLowerCase();
+  const qClean = cleanRuStress(q);
+
+  let filtered = DATA.words.filter(w => {
+    const id = w[0];
+    const catIdx = w[7];
+    if (state.category !== 'ALL' && String(catIdx) !== state.category) return false;
+    const status = progress[id];
+    const missCount = misses[id] || 0;
+    if (state.filter === 'REVIEW' && status !== 'review') return false;
+    if (state.filter === 'HARD' && missCount === 0) return false;
+    if (state.filter === 'UNSEEN' && status) return false;
+
+    if (qClean) {
+      const ruClean = cleanRuStress(w[1]).toLowerCase();
+      const esLow = w[2].toLowerCase();
+      const p1RuClean = cleanRuStress(w[3]).toLowerCase();
+      const p1Es = w[4].toLowerCase();
+      const trLow = cleanRuStress(transcribeEsToCyrillic(w[2])).toLowerCase();
+      const idMatch = (`#${id}` === qClean || String(id) === qClean);
+      if (!ruClean.includes(qClean) && !esLow.includes(qClean) && !p1RuClean.includes(qClean) && !p1Es.includes(qClean) && !trLow.includes(qClean) && !idMatch) {
+        return false;
+      }
+    }
+    return true;
+  });
+
+  if (state.filter === 'HARD') {
+    filtered.sort((a, b) => (misses[b[0]] || 0) - (misses[a[0]] || 0));
+  } else if (state.appMode === 'QUIZ') {
+    filtered = weightedShuffleByMisses(filtered);
+  }
+
+  state.deck = filtered;
+
+  if (keepCurrentId !== null) {
+    const foundIdx = state.deck.findIndex(w => w[0] === keepCurrentId);
+    state.index = foundIdx >= 0 ? foundIdx : 0;
+  } else {
+    state.index = 0;
+  }
+  prepareCardState(false);
+  renderCard();
+}
+
+function renderQuizOptions(currentWord) {
+  quizOptionsBox.innerHTML = '';
+  state.quizOptions.forEach(optWord => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    const spanText = document.createElement('span');
+    if (state.direction === 'RU_ES') {
+      spanText.textContent = optWord[2];
+    } else {
+      spanText.textContent = optWord[1];
+    }
+    btn.appendChild(spanText);
+
+    if (state.quizAnswered) {
+      btn.disabled = true;
+      const badge = document.createElement('span');
+      if (optWord[0] === currentWord[0]) {
+        btn.classList.add('correct');
+        badge.textContent = '✓';
+        btn.appendChild(badge);
+      } else if (optWord[0] === state.quizSelectedId) {
+        btn.classList.add('wrong');
+        badge.textContent = '✕';
+        btn.appendChild(badge);
+      }
+    } else {
+      btn.addEventListener('click', () => handleQuizChoice(optWord, currentWord));
+    }
+
+    quizOptionsBox.appendChild(btn);
+  });
+}
+
+function handleQuizChoice(chosenWord, currentWord) {
+  if (state.quizAnswered) return;
+  state.quizAnswered = true;
+  state.quizSelectedId = chosenWord[0];
+  const isCorrect = chosenWord[0] === currentWord[0];
+  recordDailyPractice();
+
+  if (isCorrect) {
+    state.quizHits++;
+    showToast('✓ Правильно! 💖');
+  } else {
+    state.quizMisses++;
+    misses[currentWord[0]] = (misses[currentWord[0]] || 0) + 1;
+    localStorage.setItem(MISSES_KEY, JSON.stringify(misses));
+    progress[currentWord[0]] = 'review';
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    showToast(`✕ Ошибка #${misses[currentWord[0]]} — Добавлено в повтор`);
+  }
+
+  state.step = 'STUDY';
+  renderCard();
+  speakSpanish([currentWord[2], currentWord[4]]);
+}
+
+function normalizeSpanishInput(str) {
+  return str
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[.,!?¡¿"«»()—–-]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function checkDictation() {
+  const w = getCurrentWord();
+  if (!w || state.dictationChecked) return;
+  state.dictationChecked = true;
+  dictationInput.disabled = true;
+  recordDailyPractice();
+
+  const userClean = normalizeSpanishInput(dictationInput.value);
+  const variants = w[2].split('/').map(v => normalizeSpanishInput(v));
+  const fullClean = normalizeSpanishInput(w[2]);
+
+  dictationFeedback.classList.remove('hidden');
+  if (!userClean) {
+    dictationInput.classList.add('err');
+    dictationFeedback.style.color = '#d97706';
+    dictationFeedback.textContent = `Ответ: ${w[2]}`;
+  } else if (variants.includes(userClean) || userClean === fullClean) {
+    dictationInput.classList.add('ok');
+    dictationFeedback.style.color = '#059669';
+    dictationFeedback.textContent = '✓ Идеально написано! 💖';
+    showToast('✓ Верно!');
+  } else {
+    dictationInput.classList.add('err');
+    dictationFeedback.style.color = '#e11d48';
+    dictationFeedback.textContent = `✕ Ты написала «${dictationInput.value.trim()}» → Правильно: ${w[2]}`;
+    misses[w[0]] = (misses[w[0]] || 0) + 1;
+    localStorage.setItem(MISSES_KEY, JSON.stringify(misses));
+    progress[w[0]] = 'review';
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  }
+
+  state.step = 'STUDY';
+  renderCard();
+  speakSpanish([w[2], w[4]]);
+}
+
+function renderCard() {
+  updateStats();
+  syncPrefControls();
+  quizScoreBar.classList.toggle('hidden', state.appMode !== 'QUIZ');
+
+  if (state.deck.length === 0) {
+    flashcard.classList.add('hidden');
+    emptyState.classList.remove('hidden');
+    cardCounter.textContent = '0 / 0';
+    progressFill.style.width = '0%';
+    cardIdLabel.textContent = '-';
+    return;
+  }
+
+  flashcard.classList.remove('hidden');
+  emptyState.classList.add('hidden');
+
+  if (state.index >= state.deck.length) state.index = 0;
+  if (state.index < 0) state.index = state.deck.length - 1;
+
+  const w = state.deck[state.index];
+  const [id, ru, es, p1_ru, p1_es, p2_ru, p2_es, catIdx] = w;
+  const catName = ES_CATS_RU[catIdx];
+  const status = progress[id];
+  const missCount = misses[id] || 0;
+  const isRevealed = state.step !== 'FRONT';
+
+  cardCounter.textContent = `${state.index + 1} / ${state.deck.length}`;
+  progressFill.style.width = `${((state.index + 1) / state.deck.length) * 100}%`;
+  cardIdLabel.textContent = `#${id}`;
+  cardCategory.textContent = catName;
+
+  if (missCount > 0) {
+    cardMissesBadge.textContent = `✕ ${missCount}`;
+    cardMissesBadge.classList.remove('hidden');
+  } else {
+    cardMissesBadge.classList.add('hidden');
+  }
+
+  cardStatusBadge.className = 'status-badge';
+  if (status === 'mastered') {
+    cardStatusBadge.textContent = '✓ Выучено';
+    cardStatusBadge.classList.add('is-mastered');
+  } else if (status === 'review') {
+    cardStatusBadge.textContent = '★ Повтор';
+    cardStatusBadge.classList.add('is-review');
+  } else {
+    cardStatusBadge.textContent = 'Новая';
+  }
+
+  if (state.appMode === 'DICTATION') {
+    promptLabel.textContent = 'Послушай слово и напиши его по-испански';
+    frontText.textContent = isRevealed ? ru : '🎧 Слушай и пиши';
+    frontTranslit.classList.add('hidden');
+    backText.textContent = es;
+    backTranslit.textContent = `[${transcribeEsToCyrillic(es)}]`;
+    backTranslit.classList.toggle('hidden', !isRevealed || !prefs.showTranslit);
+  } else if (state.direction === 'RU_ES') {
+    promptLabel.textContent = state.appMode === 'QUIZ' ? 'Выбери перевод на испанский' : 'Как это сказать по-испански?';
+    frontText.textContent = ru;
+    frontTranslit.classList.add('hidden');
+    backText.textContent = es;
+    backTranslit.textContent = `[${transcribeEsToCyrillic(es)}]`;
+    backTranslit.classList.toggle('hidden', !isRevealed || !prefs.showTranslit);
+  } else {
+    promptLabel.textContent = state.appMode === 'QUIZ' ? 'Выбери правильный перевод' : 'Что означает это испанское слово?';
+    frontText.textContent = es;
+    frontTranslit.textContent = `[${transcribeEsToCyrillic(es)}]`;
+    frontTranslit.classList.toggle('hidden', !prefs.showTranslit);
+    backText.textContent = ru;
+    backTranslit.classList.add('hidden');
+  }
+
+  ex1Es.textContent = p1_es;
+  ex1Translit.textContent = `[${transcribeEsToCyrillic(p1_es)}]`;
+  ex1Translit.classList.toggle('hidden', !prefs.showTranslit);
+  ex1Ru.textContent = p1_ru;
+
+  ex2Es.textContent = p2_es;
+  ex2Translit.textContent = `[${transcribeEsToCyrillic(p2_es)}]`;
+  ex2Translit.classList.toggle('hidden', !prefs.showTranslit);
+  ex2Ru.textContent = p2_ru;
+
+  const tip = GRAMMAR_NOTES[id];
+  if (tip && isRevealed) {
+    grammarTipBox.innerHTML = `<strong>💡 Подсказка:</strong> ${tip}`;
+    grammarTipBox.classList.remove('hidden');
+  } else {
+    grammarTipBox.classList.add('hidden');
+  }
+
+  quizOptionsBox.classList.toggle('hidden', state.appMode !== 'QUIZ');
+  dictationBox.classList.toggle('hidden', state.appMode !== 'DICTATION');
+
+  if (state.appMode === 'QUIZ') {
+    renderQuizOptions(w);
+    showAnswerBtn.classList.add('hidden');
+  } else if (state.appMode === 'DICTATION') {
+    showAnswerBtn.classList.add('hidden');
+    checkDictationBtn.classList.toggle('hidden', isRevealed);
+  } else {
+    showAnswerBtn.classList.toggle('hidden', isRevealed);
+  }
+
+  backText.classList.toggle('hidden', !isRevealed);
+  examplesBox.classList.toggle('hidden', !isRevealed);
+  speakAllBtn.classList.toggle('hidden', !isRevealed);
+  speakAll2Btn.classList.toggle('hidden', !isRevealed);
+  speakWordBtn.classList.toggle('hidden', !isRevealed && state.direction !== 'ES_RU' && state.appMode !== 'DICTATION');
+
+  reviewPhaseRow.classList.toggle('hidden', state.step !== 'STUDY');
+  gradePhaseRow.classList.toggle('hidden', state.step !== 'GRADE');
+}
+
+function getCurrentWord() {
+  return state.deck[state.index];
+}
+
+showAnswerBtn.addEventListener('click', () => {
+  state.step = 'STUDY';
+  recordDailyPractice();
+  renderCard();
+  const w = getCurrentWord();
+  if (w) speakSpanish([w[2], w[4]]);
+});
+
+checkDictationBtn.addEventListener('click', checkDictation);
+dictationInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    checkDictation();
+  }
+});
+
+document.getElementById('replayAnswerBtn').addEventListener('click', () => {
+  const w = getCurrentWord();
+  if (w) speakSpanish([w[2], w[4]]);
+});
+
+document.getElementById('okProceedBtn').addEventListener('click', () => {
+  state.step = 'GRADE';
+  renderCard();
+});
+
+speakWordBtn.addEventListener('click', () => {
+  const w = getCurrentWord();
+  if (w) speakSpanish(w[2]);
+});
+
+speakAllBtn.addEventListener('click', () => {
+  const w = getCurrentWord();
+  if (w) speakSpanish([w[2], w[4]]);
+});
+
+speakAll2Btn.addEventListener('click', () => {
+  const w = getCurrentWord();
+  if (w) speakSpanish([w[2], w[6]]);
+});
+
+document.getElementById('playEx1Btn').addEventListener('click', () => {
+  const w = getCurrentWord();
+  if (w) speakSpanish(w[4]);
+});
+
+document.getElementById('playEx2Btn').addEventListener('click', () => {
+  const w = getCurrentWord();
+  if (w) speakSpanish(w[6]);
+});
+
+function saveAndAdvance(status) {
+  const w = getCurrentWord();
+  if (!w) return;
+  progress[w[0]] = status;
+  if (status === 'review') {
+    misses[w[0]] = (misses[w[0]] || 0) + 1;
+    localStorage.setItem(MISSES_KEY, JSON.stringify(misses));
+  }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  showToast(status === 'mastered' ? '✓ Отмечено как выученное 💖' : '★ Сохранено для повтора');
+
+  if (state.filter !== 'ALL') {
+    rebuildDeck();
+  } else {
+    state.index = (state.index + 1) % state.deck.length;
+    prepareCardState(true);
+    renderCard();
+  }
+}
+
+document.getElementById('gotItBtn').addEventListener('click', () => saveAndAdvance('mastered'));
+document.getElementById('reviewLaterBtn').addEventListener('click', () => saveAndAdvance('review'));
+
+function goPrev() {
+  if (state.deck.length === 0) return;
+  state.index = (state.index - 1 + state.deck.length) % state.deck.length;
+  prepareCardState(true);
+  renderCard();
+}
+
+function goNext() {
+  if (state.deck.length === 0) return;
+  state.index = (state.index + 1) % state.deck.length;
+  prepareCardState(true);
+  renderCard();
+}
+
+document.getElementById('prevBtn').addEventListener('click', goPrev);
+document.getElementById('nextBtn').addEventListener('click', goNext);
+
+document.getElementById('randomBtn').addEventListener('click', () => {
+  if (state.deck.length <= 1) return;
+  let nextIdx = state.index;
+  while (nextIdx === state.index) {
+    nextIdx = Math.floor(Math.random() * state.deck.length);
+  }
+  state.index = nextIdx;
+  prepareCardState(true);
+  renderCard();
+});
+
+searchInput.addEventListener('input', (e) => {
+  state.searchQuery = e.target.value;
+  searchClearBtn.classList.toggle('hidden', !state.searchQuery);
+  rebuildDeck();
+});
+
+searchClearBtn.addEventListener('click', () => {
+  searchInput.value = '';
+  state.searchQuery = '';
+  searchClearBtn.classList.add('hidden');
+  rebuildDeck();
+});
+
+let touchStartX = 0;
+let touchStartY = 0;
+
+flashcard.addEventListener('touchstart', (e) => {
+  if (e.touches.length !== 1) return;
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+}, { passive: true });
+
+flashcard.addEventListener('touchend', (e) => {
+  if (!touchStartX || e.changedTouches.length !== 1) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  touchStartX = 0;
+  touchStartY = 0;
+  if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    if (dx < 0) goNext();
+    else goPrev();
+  }
+}, { passive: true });
+
+document.addEventListener('keydown', (e) => {
+  if (!backupModal.classList.contains('hidden')) return;
+  if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+
+  if (e.code === 'ArrowRight') {
+    e.preventDefault();
+    goNext();
+  } else if (e.code === 'ArrowLeft') {
+    e.preventDefault();
+    goPrev();
+  } else if (e.code === 'Space') {
+    e.preventDefault();
+    if (state.appMode === 'FLASHCARD' && state.step === 'FRONT') {
+      showAnswerBtn.click();
+    } else if (state.step === 'STUDY') {
+      document.getElementById('okProceedBtn').click();
+    }
+  } else if (e.key.toLowerCase() === 'r') {
+    const w = getCurrentWord();
+    if (w) speakSpanish([w[2], w[4]]);
+  }
+});
+
+function toggleTranslit() {
+  prefs.showTranslit = !prefs.showTranslit;
+  savePrefs();
+  renderCard();
+  showToast(prefs.showTranslit ? 'Транскрипция КИР включена' : 'Транскрипция скрыта');
+}
+
+function toggleAutoPlay() {
+  prefs.autoPlay = !prefs.autoPlay;
+  savePrefs();
+  syncPrefControls();
+  showToast(prefs.autoPlay ? 'Автозвук включён 🔊' : 'Автозвук выключен');
+}
+
+translitToggleBtn.addEventListener('click', toggleTranslit);
+modalTranslitSwitch.addEventListener('click', toggleTranslit);
+autoPlayToggleBtn.addEventListener('click', toggleAutoPlay);
+modalAutoPlaySwitch.addEventListener('click', toggleAutoPlay);
+
+dailyGoalSelect.addEventListener('change', (e) => {
+  prefs.dailyGoal = Number(e.target.value) || 20;
+  savePrefs();
+  updateStats();
+  showToast(`Цель: ${prefs.dailyGoal} карточек в день`);
+});
+
+speedBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    prefs.speechRate = parseFloat(btn.dataset.rate);
+    savePrefs();
+    syncPrefControls();
+    const w = getCurrentWord();
+    if (w) speakSpanish(w[2]);
+  });
+});
+
+typeBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    typeBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.appMode = btn.dataset.appmode;
+    rebuildDeck(getCurrentWord() ? getCurrentWord()[0] : null);
+    if (state.appMode === 'DICTATION' && getCurrentWord()) {
+      speakSpanish(getCurrentWord()[2]);
+    }
+  });
+});
+
+categorySelect.addEventListener('change', (e) => {
+  state.category = e.target.value;
+  subtitleText.textContent = state.category === 'ALL' ? 'Все карточки' : ES_CATS_RU[Number(state.category)];
+  rebuildDeck();
+});
+
+directionSelect.addEventListener('change', (e) => {
+  state.direction = e.target.value;
+  prepareCardState(false);
+  renderCard();
+});
+
+modeTabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    modeTabs.forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    state.filter = tab.dataset.filter;
+    rebuildDeck();
+  });
+});
+
+const backupModal = document.getElementById('backupModal');
+const backupTextarea = document.getElementById('backupTextarea');
+
+document.getElementById('testVoiceBtn').addEventListener('click', () => {
+  speakSpanish('¡Hola! Todo funciona perfecto.');
+  showToast('🔊 Проверка испанского голоса...');
+});
+
+document.getElementById('openBackupBtn').addEventListener('click', () => {
+  resolveSpanishVoice();
+  updateStats();
+  backupTextarea.value = JSON.stringify({ progress, misses });
+  backupModal.classList.remove('hidden');
+});
+
+document.getElementById('closeBackupBtn').addEventListener('click', () => {
+  backupModal.classList.add('hidden');
+});
+
+document.getElementById('copyBackupBtn').addEventListener('click', async () => {
+  backupTextarea.select();
+  try {
+    await navigator.clipboard.writeText(backupTextarea.value);
+    showToast('📋 Копия сохранена в буфер');
+  } catch {
+    document.execCommand('copy');
+    showToast('📋 Копия сохранена в буфер');
+  }
+});
+
+document.getElementById('importBackupBtn').addEventListener('click', () => {
+  try {
+    const parsed = JSON.parse(backupTextarea.value.trim());
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+      throw new Error('Invalid');
+    }
+    if (parsed.progress && typeof parsed.progress === 'object') {
+      progress = parsed.progress;
+      misses = (parsed.misses && typeof parsed.misses === 'object') ? parsed.misses : misses;
+    } else {
+      progress = parsed;
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    localStorage.setItem(MISSES_KEY, JSON.stringify(misses));
+    backupModal.classList.add('hidden');
+    rebuildDeck();
+    showToast('📥 Прогресс восстановлен');
+  } catch {
+    showToast('⚠️ Неверный формат JSON');
+  }
+});
+
+document.getElementById('resetProgressBtn').addEventListener('click', () => {
+  if (!confirm('Точно сбросить весь прогресс и счётчик ошибок?')) return;
+  progress = {};
+  misses = {};
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(MISSES_KEY);
+  backupTextarea.value = '{"progress":{},"misses":{}}';
+  backupModal.classList.add('hidden');
+  rebuildDeck();
+  showToast('🗑️ Прогресс сброшен');
+});
+
+(function setupOfflinePWA() {
+  const offlineStatusText = document.getElementById('offlineStatusText');
+  try {
+    const manifestObj = {
+      name: "Испанский 500 — Карточки и Квиз",
+      short_name: "Испанский 500",
+      start_url: "./",
+      display: "standalone",
+      background_color: "#fff0f6",
+      theme_color: "#fff0f6"
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+    document.getElementById('appManifest').href = URL.createObjectURL(manifestBlob);
+  } catch (e) {}
+
+  if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+    const swCode = `
+      const CACHE_NAME = 'espanol500-offline-v1';
+      self.addEventListener('install', (e) => {
+        self.skipWaiting();
+        e.waitUntil(
+          caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', self.registration.scope]).catch(() => {}))
+        );
+      });
+      self.addEventListener('activate', (e) => {
+        e.waitUntil(self.clients.claim());
+      });
+      self.addEventListener('fetch', (e) => {
+        if (e.request.method !== 'GET') return;
+        e.respondWith(
+          fetch(e.request)
+            .then((res) => {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
+              return res;
+            })
+            .catch(() => caches.match(e.request))
+        );
+      });
+    `;
+    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+    const swUrl = URL.createObjectURL(swBlob);
+    navigator.serviceWorker.register(swUrl)
+      .then(() => {
+        offlineStatusText.textContent = '✓ Офлайн-кэш готов для GitHub Pages';
+      })
+      .catch(() => {
+        offlineStatusText.textContent = 'Активируется при открытии через HTTPS (GitHub Pages)';
+      });
+  } else {
+    offlineStatusText.textContent = 'Активируется автоматически на GitHub Pages (HTTPS)';
+  }
+})();
+
+syncPrefControls();
+rebuildDeck();
+</script>
+</body>
+</html>
